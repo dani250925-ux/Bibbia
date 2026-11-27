@@ -1,0 +1,139 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Bible AI';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get bible => 'Bible';
+
+  @override
+  String get assistant => 'Ask AI';
+
+  @override
+  String get plans => 'Plans';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get verseOfTheDay => 'Verse of the day';
+
+  @override
+  String get continueReading => 'Continue reading';
+
+  @override
+  String get askAnything => 'Ask anything about the Bible';
+
+  @override
+  String get welcome => 'A little time in the Word can change your whole day.';
+
+  @override
+  String get loading => 'Loading…';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get signInWithGoogle => 'Continue with Google';
+
+  @override
+  String get signInWithApple => 'Continue with Apple';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get books => 'Books';
+
+  @override
+  String get translationVersion => 'Bible version';
+
+  @override
+  String get searchBible => 'Search the Bible';
+
+  @override
+  String get savedVerses => 'Saved verses';
+
+  @override
+  String get highlights => 'Highlights';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get noVerses => 'No verses found. Check your Bible content setup.';
+
+  @override
+  String get noTranslations =>
+      'No Bible versions are configured. Add a version and its content to Firestore.';
+
+  @override
+  String get sendQuestion => 'Send your question';
+
+  @override
+  String get questionHint => 'What would you like to understand?';
+
+  @override
+  String get readingPlans => 'Reading plans';
+
+  @override
+  String days(int count) {
+    return '$count days';
+  }
+
+  @override
+  String get startPlan => 'Start plan';
+
+  @override
+  String completeDay(int day) {
+    return 'Complete day $day';
+  }
+
+  @override
+  String get profileStats => 'Your reading journey';
+
+  @override
+  String get streak => 'Day streak';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get enableNotifications => 'Enable notifications';
+
+  @override
+  String get setupTitle => 'Firebase setup needed';
+
+  @override
+  String get setupDescription =>
+      'Add the Firebase configuration files for Android and iOS, then restart the app.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get error => 'Something went wrong';
+
+  @override
+  String get noteHint => 'Add a personal note';
+}

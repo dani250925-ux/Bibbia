@@ -1,0 +1,72 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /bible_translations/{translationId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /bible_books/{bookId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /bible_verses/{verseId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /daily_content/{contentId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /reading_plans/{planId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read, create, update: if isOwner(uid);
+      allow delete: if false;
+
+      match /saved_verses/{verseId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /highlights/{verseId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /notes/{verseId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /reading_progress/{progressId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /assistant_requests/{requestId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && request.resource.data.status == 'pending'
+          && request.resource.data.keys().hasOnly([
+            'question',
+            'languageCode',
+            'status',
+            'createdAt'
+          ]);
+        allow update, delete: if false;
+      }
+    }
+  }
+}

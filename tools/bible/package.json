@@ -1,0 +1,12 @@
+{
+  "name": "bible-content-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build-assets": "node import_usfm_to_assets.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2"
+  }
+}

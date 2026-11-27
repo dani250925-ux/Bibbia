@@ -1,0 +1,140 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appTitle => 'Bible AI';
+
+  @override
+  String get home => 'الرئيسية';
+
+  @override
+  String get bible => 'الكتاب المقدس';
+
+  @override
+  String get assistant => 'اسأل الذكاء الاصطناعي';
+
+  @override
+  String get plans => 'الخطط';
+
+  @override
+  String get profile => 'الملف الشخصي';
+
+  @override
+  String get verseOfTheDay => 'آية اليوم';
+
+  @override
+  String get continueReading => 'متابعة القراءة';
+
+  @override
+  String get askAnything => 'اسأل أي شيء عن الكتاب المقدس';
+
+  @override
+  String get welcome => 'قليل من الوقت في الكلمة يمكن أن يغير يومك كله.';
+
+  @override
+  String get loading => 'جارٍ التحميل…';
+
+  @override
+  String get signIn => 'تسجيل الدخول';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get signInWithGoogle => 'المتابعة باستخدام Google';
+
+  @override
+  String get signInWithApple => 'المتابعة باستخدام Apple';
+
+  @override
+  String get createAccount => 'إنشاء حساب';
+
+  @override
+  String get books => 'الأسفار';
+
+  @override
+  String get translationVersion => 'ترجمة الكتاب المقدس';
+
+  @override
+  String get searchBible => 'البحث في الكتاب المقدس';
+
+  @override
+  String get savedVerses => 'الآيات المحفوظة';
+
+  @override
+  String get highlights => 'التظليلات';
+
+  @override
+  String get notes => 'الملاحظات';
+
+  @override
+  String get noVerses =>
+      'لم يتم العثور على آيات. تحقق من إعداد محتوى الكتاب المقدس.';
+
+  @override
+  String get noTranslations =>
+      'لم يتم إعداد أي ترجمة للكتاب المقدس. أضف ترجمة ومحتواها إلى Firestore.';
+
+  @override
+  String get sendQuestion => 'إرسال السؤال';
+
+  @override
+  String get questionHint => 'ما الذي تريد فهمه؟';
+
+  @override
+  String get readingPlans => 'خطط القراءة';
+
+  @override
+  String days(int count) {
+    return '$count أيام';
+  }
+
+  @override
+  String get startPlan => 'ابدأ الخطة';
+
+  @override
+  String completeDay(int day) {
+    return 'أكمل اليوم $day';
+  }
+
+  @override
+  String get profileStats => 'رحلة القراءة';
+
+  @override
+  String get streak => 'أيام متتالية';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get enableNotifications => 'تفعيل الإشعارات';
+
+  @override
+  String get setupTitle => 'يلزم إعداد Firebase';
+
+  @override
+  String get setupDescription =>
+      'أضف ملفات إعداد Firebase لنظامي Android وiOS، ثم أعد تشغيل التطبيق.';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get error => 'حدث خطأ ما';
+
+  @override
+  String get noteHint => 'أضف ملاحظة شخصية';
+}

@@ -1,0 +1,141 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for French (`fr`).
+class AppLocalizationsFr extends AppLocalizations {
+  AppLocalizationsFr([String locale = 'fr']) : super(locale);
+
+  @override
+  String get appTitle => 'Bible AI';
+
+  @override
+  String get home => 'Accueil';
+
+  @override
+  String get bible => 'Bible';
+
+  @override
+  String get assistant => 'Demander à l’IA';
+
+  @override
+  String get plans => 'Parcours';
+
+  @override
+  String get profile => 'Profil';
+
+  @override
+  String get verseOfTheDay => 'Verset du jour';
+
+  @override
+  String get continueReading => 'Reprendre la lecture';
+
+  @override
+  String get askAnything => 'Posez une question sur la Bible';
+
+  @override
+  String get welcome =>
+      'Un peu de temps dans la Parole peut changer toute votre journée.';
+
+  @override
+  String get loading => 'Chargement…';
+
+  @override
+  String get signIn => 'Connexion';
+
+  @override
+  String get email => 'E-mail';
+
+  @override
+  String get password => 'Mot de passe';
+
+  @override
+  String get signInWithGoogle => 'Continuer avec Google';
+
+  @override
+  String get signInWithApple => 'Continuer avec Apple';
+
+  @override
+  String get createAccount => 'Créer un compte';
+
+  @override
+  String get books => 'Livres';
+
+  @override
+  String get translationVersion => 'Version biblique';
+
+  @override
+  String get searchBible => 'Rechercher dans la Bible';
+
+  @override
+  String get savedVerses => 'Versets enregistrés';
+
+  @override
+  String get highlights => 'Surlignages';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get noVerses =>
+      'Aucun verset trouvé. Vérifiez la configuration du contenu biblique.';
+
+  @override
+  String get noTranslations =>
+      'Aucune version biblique n’est configurée. Ajoutez une version et son contenu dans Firestore.';
+
+  @override
+  String get sendQuestion => 'Envoyer la question';
+
+  @override
+  String get questionHint => 'Que souhaitez-vous comprendre ?';
+
+  @override
+  String get readingPlans => 'Parcours de lecture';
+
+  @override
+  String days(int count) {
+    return '$count jours';
+  }
+
+  @override
+  String get startPlan => 'Commencer';
+
+  @override
+  String completeDay(int day) {
+    return 'Terminer le jour $day';
+  }
+
+  @override
+  String get profileStats => 'Votre parcours de lecture';
+
+  @override
+  String get streak => 'Jours consécutifs';
+
+  @override
+  String get language => 'Langue';
+
+  @override
+  String get signOut => 'Déconnexion';
+
+  @override
+  String get enableNotifications => 'Activer les notifications';
+
+  @override
+  String get setupTitle => 'Configuration Firebase requise';
+
+  @override
+  String get setupDescription =>
+      'Ajoutez les fichiers de configuration Firebase pour Android et iOS, puis redémarrez l’application.';
+
+  @override
+  String get retry => 'Réessayer';
+
+  @override
+  String get error => 'Une erreur est survenue';
+
+  @override
+  String get noteHint => 'Ajouter une note personnelle';
+}

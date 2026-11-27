@@ -1,0 +1,1 @@
+{"firestore":{"rules":"firestore.rules","indexes":"firestore.indexes.json"},"storage":{"rules":"storage.rules"},"flutter":{"platforms":{"dart":{"lib/firebase_options.dart":{"projectId":"bibbia-aa189","configurations":{"web":"1:1035990367936:web:4b1d64bbf667f94a71f725"}}}}}}

@@ -1,0 +1,13 @@
+import '../../bible/domain/bible_verse.dart';
+
+abstract interface class UserDataRepository {
+  Future<void> toggleSavedVerse(BibleVerse verse);
+  Stream<List<Map<String, Object?>>> watchSavedVerses();
+  Stream<List<Map<String, Object?>>> watchHighlights();
+  Stream<List<Map<String, Object?>>> watchNotes();
+  Future<void> saveNote(BibleVerse verse, String note);
+  Future<void> toggleHighlight(BibleVerse verse);
+  Future<void> saveReadingPosition(String bookId, int chapter);
+  Future<Map<String, Object?>?> getReadingPosition();
+  Stream<Map<String, Object?>?> watchReadingStats();
+}
