@@ -1,7 +1,5 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/providers.dart';
 import '../../../l10n/app_localizations.dart';
@@ -14,7 +12,6 @@ class PlansScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final plansStream = ref.watch(readingPlanRepositoryProvider).watchPlans();
-    final user = ref.watch(authStateChangesProvider).valueOrNull;
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.readingPlans)),
@@ -28,11 +25,11 @@ class PlansScreen extends ConsumerWidget {
             return const Center(child: CircularProgressIndicator());
           }
           final plans = snapshot.data!;
-          if (plans.isEmpty) return Center(child: Text(l10n.readingPlans));
+          if (plans.isEmpty) return Center(child: Text(l10n.noOfflinePlans));
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              if (user != null) _ActivePlanCard(plans: plans),
+              _ActivePlanCard(plans: plans),
               for (final plan in plans)
                 Card(
                   margin: const EdgeInsets.only(bottom: 14),
@@ -58,10 +55,6 @@ class PlansScreen extends ConsumerWidget {
                         const SizedBox(height: 14),
                         FilledButton(
                           onPressed: () async {
-                            if (FirebaseAuth.instance.currentUser == null) {
-                              if (context.mounted) context.go('/login');
-                              return;
-                            }
                             try {
                               await ref
                                   .read(readingPlanRepositoryProvider)
@@ -132,8 +125,7 @@ class _ActivePlanCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(plan.title,
-                    style: Theme.of(context).textTheme.titleLarge),
+                Text(plan.title, style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
                 LinearProgressIndicator(value: progress),
                 const SizedBox(height: 8),

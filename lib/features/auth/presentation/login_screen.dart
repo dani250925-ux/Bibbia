@@ -49,6 +49,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final firebaseError = ref.watch(firebaseInitializationErrorProvider);
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(
@@ -73,15 +74,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(l10n.welcome, textAlign: TextAlign.center),
+                    if (firebaseError != null) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        '${l10n.error}: $firebaseError',
+                        style: TextStyle(color: theme.colorScheme.error),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                     const SizedBox(height: 32),
                     TextFormField(
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
                       decoration: InputDecoration(labelText: l10n.email),
-                      validator: (value) => value == null || !value.contains('@')
-                          ? l10n.error
-                          : null,
+                      validator: (value) =>
+                          value == null || !value.contains('@')
+                              ? l10n.error
+                              : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -89,9 +99,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       obscureText: true,
                       autofillHints: const [AutofillHints.password],
                       decoration: InputDecoration(labelText: l10n.password),
-                      validator: (value) => value == null || value.length < 6
-                          ? l10n.error
-                          : null,
+                      validator: (value) =>
+                          value == null || value.length < 6 ? l10n.error : null,
                     ),
                     if (_errorMessage case final message?) ...[
                       const SizedBox(height: 12),

@@ -130,27 +130,33 @@ that item rather than replacing it with sample or placeholder text.
 
 ## Phase 3 — SQLite source of truth and lossless migrations
 
-- [ ] Select and document a maintained SQLite/FTS5 Flutter integration that
-  works on Android/iOS without a paid service; add it and its code-generation
-  tooling only after architecture approval.
-- [ ] Design versioned tables/indexes for translations, books, chapters,
+- [x] Select and document the maintained `sqflite` Android/iOS integration
+  without a paid service; use SQLite FTS4 `unicode61` as the tested FTS5
+  equivalent, with no code generation.
+- [x] Design versioned tables/indexes for translations, books, chapters,
   verses, references, imported resources, user profile/preferences, reading
   history/position, bookmarks, highlights, notes, plans/progress, reminders,
   prayers/answer history, content cache, and sync outbox/tombstones.
-- [ ] Implement initial schema and sequential transactional migrations with
+- [x] Implement initial schema and sequential transactional migrations with
   explicit rollback/error recovery and backups where required.
-- [ ] Add fixtures for fresh install and upgrade from every shipped schema
+- [x] Add fixtures for fresh install and upgrade from every shipped schema
   version; verify user data and stable IDs survive upgrade, restart, and
   interrupted migration.
-- [ ] Implement repositories that read committed local data first and preserve
+- [x] Implement repositories that read committed local data first and preserve
   offline access; keep Firebase behind cloud repository/sync adapters.
-- [ ] Configure SQLite FTS5 (or verified equivalent) for diacritic-aware,
+- [x] Configure SQLite FTS4 `unicode61` for diacritic-aware,
   case-normalized search; do not fetch entire Bible collections from Firestore
   to perform text search.
 
 **Acceptance:** all core Bible/personal feature repositories operate without
 network; migrations preserve fixture data and never silently reset; search
 fixtures pass offline; analyzer/tests pass.
+
+**Verification:** `flutter analyze` and `flutter test` pass. Tests cover fresh
+schema creation, migration rollback/recovery and preserved local records,
+offline repository persistence, all 66 WEB books, and case-/diacritic-insensitive
+phrase search. Native Android/iOS builds and device smoke tests were not
+available in the Windows environment (Android SDK/Xcode unavailable).
 
 ## Phase 4 — Offline-first identity, cloud synchronization, and security
 

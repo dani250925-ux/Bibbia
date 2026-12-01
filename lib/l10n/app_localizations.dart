@@ -279,7 +279,7 @@ abstract class AppLocalizations {
   /// No description provided for @noTranslations.
   ///
   /// In en, this message translates to:
-  /// **'No Bible versions are configured. Add a version and its content to Firestore.'**
+  /// **'No Bible edition is installed for offline reading.'**
   String get noTranslations;
 
   /// No description provided for @sendQuestion.
@@ -299,6 +299,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reading plans'**
   String get readingPlans;
+
+  /// No description provided for @noOfflinePlans.
+  ///
+  /// In en, this message translates to:
+  /// **'No offline reading plans are available on this device.'**
+  String get noOfflinePlans;
 
   /// No description provided for @days.
   ///

@@ -7,7 +7,11 @@ abstract interface class UserDataRepository {
   Stream<List<Map<String, Object?>>> watchNotes();
   Future<void> saveNote(BibleVerse verse, String note);
   Future<void> toggleHighlight(BibleVerse verse);
-  Future<void> saveReadingPosition(String bookId, int chapter);
+  Future<void> saveReadingPosition(
+    String bookId,
+    int chapter, {
+    String? translationId,
+  });
   Future<Map<String, Object?>?> getReadingPosition();
   Stream<Map<String, Object?>?> watchReadingStats();
 }

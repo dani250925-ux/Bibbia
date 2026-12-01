@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -76,7 +75,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   Future<void> _send() async {
     final question = _questionController.text.trim();
     if (question.isEmpty || _isSending) return;
-    if (FirebaseAuth.instance.currentUser == null) {
+    if (ref.read(authStateChangesProvider).valueOrNull == null) {
       context.go('/login');
       return;
     }
@@ -101,7 +100,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(authStateChangesProvider).valueOrNull;
-    final historyStream = ref.watch(assistantRepositoryProvider).watchHistory();
+    final historyStream = user == null
+        ? null
+        : ref.watch(assistantRepositoryProvider).watchHistory();
     return Scaffold(
       appBar: AppBar(title: Text(l10n.assistant)),
       body: Column(

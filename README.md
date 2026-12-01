@@ -5,11 +5,11 @@ plans, audio playback, and an AI assistant. It targets Android and iOS, uses
 Material 3, Riverpod, GoRouter, Firebase, and a feature-oriented Clean
 Architecture layout.
 
-> A public-domain WEB text asset and its provenance catalog are bundled
-> locally; wiring the reader to this asset is scheduled for Phase 3. Firebase
-> projects, audio, commentaries, cross-reference datasets, and the trusted AI
-> processing backend are not bundled. Configure cloud services with your own
-> credentials and obtain source approval before adding content.
+> The approved World English Bible (WEB) asset and its provenance catalog are
+> bundled locally and imported into SQLite on first launch. Firebase is optional
+> for local reading and study; audio, commentaries, cross-reference datasets,
+> reading-plan content, and a trusted AI processing backend are not bundled.
+> Obtain source approval before adding content.
 
 ## Requirements
 
@@ -17,8 +17,8 @@ Architecture layout.
 - Android Studio / Android SDK for Android builds (minimum API 24)
 - Xcode and CocoaPods for iOS builds (minimum iOS 13.0; iOS release builds
   require macOS)
-- A Firebase project with Authentication, Cloud Firestore, Storage, and Cloud
-  Messaging enabled
+- A Firebase project is optional and is needed only for cloud sign-in,
+  assistant, audio storage, and messaging features
 
 ## Development setup
 
@@ -51,6 +51,10 @@ flutter analyze
 flutter test
 ```
 
+The first launch validates and imports the approved WEB asset into the local
+database. This import and subsequent Bible reading/search do not require a
+network connection or Firebase configuration.
+
 ## Bible source import
 
 The app bundle includes the 66-book World English Bible source snapshot at
@@ -70,9 +74,12 @@ npm run build-assets
 The importer downloads only a source explicitly approved in the lock, checks
 the archive size and SHA-256, validates all canonical books and chapters, and
 swaps generated assets only after the entire import passes. The source URL is
-mutable, so the pinned archive hash must match exactly. The client repository
-has not yet been switched to read this bundled asset; that is tracked in Phase
-3. Importing requires network access, but reading the bundled text does not.
+mutable, so the pinned archive hash must match exactly. The app validates the
+catalog and the complete 66-book asset before importing it in a single
+transaction. It checks 1,189 chapters, 31,098 text verses, and five source-noted
+omitted verses, and records the source provenance in SQLite. Reopening the app
+does not import duplicate rows. Reproducing the asset requires network access;
+importing the bundled snapshot and reading it do not.
 
 ## Firebase setup
 
@@ -80,8 +87,8 @@ has not yet been switched to read this bundled asset; that is tracked in Phase
    and iOS bundle ID `com.bibleai.mobile`.
 2. Install and authenticate the FlutterFire CLI, then run
    `flutterfire configure`. Ensure the generated native configuration files
-   are installed in the Android and iOS host projects. `main.dart` initializes
-   the default native Firebase app.
+   are installed in the Android and iOS host projects. Firebase initializes
+   when configured; missing Firebase configuration does not block the local app.
 3. Enable Email/Password, Google, and Apple in Firebase Authentication. Configure
    the Google OAuth client IDs and URL scheme for iOS. Enable Apple sign-in on
    the Apple developer identifier and in Xcode's Sign In with Apple capability.
@@ -99,7 +106,8 @@ has not yet been switched to read this bundled asset; that is tracked in Phase
    entries to the generated native projects. Set the iOS deployment target to
    13.0 or later for the Apple sign-in plugin.
 
-Missing Firebase configuration is shown as an explicit startup setup screen;
+When Firebase is unavailable, the app continues with local Bible and personal
+study data. A cloud sign-in attempt surfaces the Firebase configuration error;
 no private credentials or service-account keys are embedded in this repository.
 The generated Firebase client options are public app configuration, not server
 credentials.
@@ -141,9 +149,24 @@ currently configure web only, so native Firebase setup remains required.
   sans-serif defaults. No font files are bundled or downloaded; therefore no
   third-party font redistribution is introduced in Phase 1.
 
-The current search screen calls the existing Firebase-backed repository; it is
-not yet offline search. Phase 3 must move it to local SQLite/FTS before it can
-meet the offline product requirement.
+Phase 3 now uses `sqflite` as the Android/iOS SQLite adapter and SQLite FTS4
+with the `unicode61` tokenizer and diacritic removal for local text/phrase
+search. FTS4 is the selected FTS5-equivalent because Android API 24 and iOS 13
+provide system SQLite with FTS4; the exact index and accented/case-insensitive
+queries are exercised in host tests. The test-only `sqflite_common_ffi` adapter
+does not replace the mobile system SQLite. Native builds/device tests are not
+available in the current Windows environment (Android SDK unavailable; iOS
+requires macOS/Xcode).
+
+Schema v2 includes Bible content/provenance, preferences, reading history,
+bookmarks, highlights, notes, plan progress/reminders, prayer history, cache,
+and future sync outbox/tombstones. Migrations are sequential and transactional;
+failed upgrades preserve the old schema and user rows. Locale preferences are
+migrated from the legacy SharedPreferences key into SQLite. Core providers use
+local repositories; Firebase remains an optional cloud adapter. The outbox
+schema is reserved for Phase 4 and does not imply that cloud sync is implemented.
+No reading-plan corpus has been approved or bundled, so the Plans screen reports
+that there are no offline plans rather than showing fabricated plans.
 
 ## Firestore content contract
 
@@ -186,10 +209,10 @@ reading_plans/{planId}
   dayCount: number
 ```
 
-Deploy `firestore.indexes.json` with the Firebase CLI. The reader's text search
-currently fetches up to 5,000 indexed verse
-documents and filters them on-device; for a production-scale corpus, replace
-this with a dedicated full-text search service.
+Deploy `firestore.indexes.json` with the Firebase CLI. The local reader and
+search do not fetch Bible documents from Firestore. Keep the Firestore content
+contract only for compatible cloud adapters; it is not the Bible source of
+truth.
 
 Audio URLs should point to Firebase Storage assets (for example
 `gs://<bucket>/audio/genesis_1.mp3`). The app plays a chapter URL and can save

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/providers.dart';
@@ -30,7 +29,9 @@ class HomeScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: [
           Text(
-            user == null ? l10n.welcome : user.displayName ?? user.email ?? l10n.welcome,
+            user == null
+                ? l10n.welcome
+                : user.displayName ?? user.email ?? l10n.welcome,
             style: theme.textTheme.headlineSmall
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
@@ -71,12 +72,11 @@ class _ContinueReadingCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return FutureBuilder(
-      future: FirebaseAuth.instance.currentUser == null
-          ? Future<Map<String, Object?>?>.value(null)
-          : ref.read(userDataRepositoryProvider).getReadingPosition(),
+      future: ref.read(userDataRepositoryProvider).getReadingPosition(),
       builder: (context, snapshot) {
         final position = snapshot.data;
         final bookId = position?['bookId'] as String?;
+        final translationId = position?['translationId'] as String?;
         final chapter = (position?['chapter'] as num?)?.toInt();
         final description =
             bookId != null && chapter != null ? '$bookId $chapter' : fallback;
@@ -86,7 +86,13 @@ class _ContinueReadingCard extends ConsumerWidget {
             onTap: () {
               final query = bookId == null || chapter == null
                   ? ''
-                  : '?book=$bookId&chapter=$chapter';
+                  : Uri(
+                      queryParameters: {
+                        if (translationId != null) 'translation': translationId,
+                        'book': bookId,
+                        'chapter': '$chapter',
+                      },
+                    ).toString();
               context.go('/bible$query');
             },
             child: Padding(

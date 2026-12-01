@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +23,6 @@ class BibleScreen extends ConsumerStatefulWidget {
 
 class _BibleScreenState extends ConsumerState<BibleScreen> {
   final _searchController = TextEditingController();
-  late final AudioBibleService _audioService;
   String? _translationId;
   String? _bookId;
   int _chapter = 1;
@@ -35,17 +33,18 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
   double _playbackSpeed = 1;
   String? _offlineAudioPath;
   String? _audioError;
+  late final AudioPlayer _audioPlayer;
 
   @override
   void initState() {
     super.initState();
-    _audioService = AudioBibleService(FirebaseStorage.instance, AudioPlayer());
+    _audioPlayer = AudioPlayer();
   }
 
   @override
   void dispose() {
     _searchController.dispose();
-    unawaited(_audioService.dispose());
+    unawaited(_audioPlayer.dispose());
     super.dispose();
   }
 
@@ -62,17 +61,20 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
           .read(bibleRepositoryProvider)
           .getChapter(translationId, book.id, chapter);
     });
-    final user = FirebaseAuth.instance.currentUser;
-    if (user != null) {
-      unawaited(_saveReadingPosition(book.id, chapter));
-    }
+    unawaited(_saveReadingPosition(book.id, chapter, translationId));
   }
 
-  Future<void> _saveReadingPosition(String bookId, int chapter) async {
+  Future<void> _saveReadingPosition(
+    String bookId,
+    int chapter,
+    String translationId,
+  ) async {
     try {
-      await ref
-          .read(userDataRepositoryProvider)
-          .saveReadingPosition(bookId, chapter);
+      await ref.read(userDataRepositoryProvider).saveReadingPosition(
+            bookId,
+            chapter,
+            translationId: translationId,
+          );
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -102,33 +104,7 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
     }
   }
 
-  Future<void> _ensureSignedIn() async {
-    if (FirebaseAuth.instance.currentUser != null) return;
-    final shouldSignIn = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).signIn),
-        content: const Text('Sign in to save your personal Bible notes.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context).signIn),
-          ),
-        ],
-      ),
-    );
-    if (shouldSignIn == true && mounted) context.go('/login');
-  }
-
   Future<void> _saveNote(BibleVerse verse) async {
-    if (FirebaseAuth.instance.currentUser == null) {
-      await _ensureSignedIn();
-      return;
-    }
     final controller = TextEditingController();
     final note = await showDialog<String>(
       context: context,
@@ -167,10 +143,6 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
   }
 
   Future<void> _saveVerse(BibleVerse verse, {required bool highlight}) async {
-    if (FirebaseAuth.instance.currentUser == null) {
-      await _ensureSignedIn();
-      return;
-    }
     try {
       final repository = ref.read(userDataRepositoryProvider);
       if (highlight) {
@@ -204,7 +176,8 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
     });
     try {
       final safeName = '${_bookId ?? 'chapter'}_$_chapter.mp3';
-      final filePath = await _audioService.downloadForOffline(url, safeName);
+      final filePath =
+          await _createAudioService().downloadForOffline(url, safeName);
       _offlineAudioPath = filePath;
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -218,11 +191,24 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
     }
   }
 
-  Future<void> _playAudio(String url) {
+  Future<void> _playAudio(String url) async {
+    final service = _createAudioService();
     final offlinePath = _offlineAudioPath;
-    return offlinePath == null
-        ? _audioService.play(url)
-        : _audioService.playOffline(offlinePath);
+    if (offlinePath == null) {
+      await service.play(url);
+    } else {
+      await service.playOffline(offlinePath);
+    }
+  }
+
+  AudioBibleService _createAudioService() {
+    if (!ref.read(firebaseAvailableProvider)) {
+      throw StateError(
+        'Audio requires configured Firebase Storage. Bible text and personal '
+        'study data remain available offline.',
+      );
+    }
+    return AudioBibleService(FirebaseStorage.instance, _audioPlayer);
   }
 
   @override
@@ -493,7 +479,7 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
                                         if (verses.isNotEmpty &&
                                             verses.first.audioUrl != null)
                                           _AudioControls(
-                                            player: _audioService.player,
+                                            player: _audioPlayer,
                                             isBusy: _audioBusy,
                                             error: _audioError,
                                             speed: _playbackSpeed,
@@ -511,11 +497,18 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
                                             onDownload: () => _downloadAudio(
                                                 verses.first.audioUrl!),
                                             onSpeedChanged: (speed) async {
-                                              await _audioService
-                                                  .setSpeed(speed);
-                                              if (mounted) {
-                                                setState(() =>
-                                                    _playbackSpeed = speed);
+                                              try {
+                                                await _createAudioService()
+                                                    .setSpeed(speed);
+                                                if (mounted) {
+                                                  setState(() =>
+                                                      _playbackSpeed = speed);
+                                                }
+                                              } catch (error) {
+                                                if (mounted) {
+                                                  setState(() => _audioError =
+                                                      error.toString());
+                                                }
                                               }
                                             },
                                           ),

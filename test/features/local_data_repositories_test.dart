@@ -1,0 +1,158 @@
+import 'dart:io';
+
+import 'package:bible_ai/core/database/app_database.dart';
+import 'package:bible_ai/core/database/bundled_bible_importer.dart';
+import 'package:bible_ai/core/providers.dart';
+import 'package:bible_ai/features/bible/data/local_bible_repository.dart';
+import 'package:bible_ai/features/plans/data/local_reading_plan_repository.dart';
+import 'package:bible_ai/features/user/data/local_user_data_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as path;
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(sqfliteFfiInit);
+
+  test('imports all approved WEB books once and preserves local data on reopen',
+      () async {
+    final directory = await Directory.systemTemp.createTemp('bible-ai-data-');
+    final databasePath = path.join(directory.path, 'offline.sqlite3');
+    addTearDown(() => directory.delete(recursive: true));
+
+    var database = await AppDatabase.open(
+      databasePath: databasePath,
+      factory: databaseFactoryFfi,
+    );
+    final importer = BundledBibleImporter(database);
+    expect(await importer.importApprovedTranslation(), isTrue);
+    expect(await importer.importApprovedTranslation(), isFalse);
+    expect(
+      (await database.raw.rawQuery('SELECT COUNT(*) AS count FROM bible_books'))
+          .single['count'],
+      66,
+    );
+    expect(
+      (await database.raw.rawQuery(
+        'SELECT SUM(chapter_count) AS count FROM bible_books',
+      ))
+          .single['count'],
+      1189,
+    );
+    expect(
+      (await database.raw
+              .rawQuery('SELECT COUNT(*) AS count FROM bible_verses'))
+          .single['count'],
+      31098,
+    );
+    expect(
+      (await database.raw.rawQuery(
+        'SELECT COUNT(*) AS count FROM bible_omitted_verses',
+      ))
+          .single['count'],
+      5,
+    );
+    expect(
+      (await database.raw
+              .rawQuery('SELECT COUNT(*) AS count FROM bible_verses_fts'))
+          .single['count'],
+      31098,
+    );
+
+    final bible = LocalBibleRepository(database);
+    final genesis = await bible.getChapter('engwebp', 'genesis', 1);
+    expect(genesis, hasLength(31));
+    final verse = genesis.first;
+    final userData = LocalUserDataRepository(database);
+    await userData.toggleSavedVerse(verse);
+    await userData.toggleHighlight(verse);
+    await userData.saveNote(verse, 'A private offline note.');
+    await userData.saveReadingPosition(
+      verse.bookId,
+      verse.chapter,
+      translationId: verse.translationId,
+    );
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(database),
+        firebaseAvailableProvider.overrideWithValue(false),
+      ],
+    );
+    expect(
+      await container.read(bibleRepositoryProvider).getChapter(
+            'engwebp',
+            'genesis',
+            1,
+          ),
+      hasLength(31),
+    );
+    expect(await container.read(authStateChangesProvider.future), isNull);
+    container.dispose();
+    await database.close();
+
+    database = await AppDatabase.open(
+      databasePath: databasePath,
+      factory: databaseFactoryFfi,
+    );
+    expect(
+      await BundledBibleImporter(database).importApprovedTranslation(),
+      isFalse,
+    );
+    final reopenedUserData = LocalUserDataRepository(database);
+    expect(await reopenedUserData.watchSavedVerses().first, hasLength(1));
+    expect(await reopenedUserData.watchHighlights().first, hasLength(1));
+    expect(await reopenedUserData.watchNotes().first, hasLength(1));
+    expect(
+      (await reopenedUserData.getReadingPosition())?['bookId'],
+      'genesis',
+    );
+    expect(
+      (await reopenedUserData.watchReadingStats().first)?['readingDays'],
+      1,
+    );
+    expect(
+      await LocalBibleRepository(database).search('engwebp', 'beginning'),
+      isNotEmpty,
+    );
+    await database.close();
+  });
+
+  test('reading plans persist progress and reject gaps or unknown plans',
+      () async {
+    final directory = await Directory.systemTemp.createTemp('bible-ai-plan-');
+    final database = await AppDatabase.open(
+      databasePath: path.join(directory.path, 'plans.sqlite3'),
+      factory: databaseFactoryFfi,
+    );
+    addTearDown(() async {
+      await database.close();
+      await directory.delete(recursive: true);
+    });
+    await database.raw.insert('reading_plans', {
+      'id': 'test-plan',
+      'title': 'Test plan',
+      'description': 'A test plan',
+      'duration_days': 7,
+      'day_count': 7,
+    });
+    final repository = LocalReadingPlanRepository(database);
+
+    await expectLater(
+      repository.startPlan('missing'),
+      throwsA(isA<StateError>()),
+    );
+    await repository.startPlan('test-plan');
+    await expectLater(
+      repository.completeDay('test-plan', 2),
+      throwsA(isA<StateError>()),
+    );
+    await repository.completeDay('test-plan', 1);
+    await repository.completeDay('test-plan', 1);
+
+    expect(
+      (await repository.watchActivePlan().first)?['completedDays'],
+      [1],
+    );
+  });
+}

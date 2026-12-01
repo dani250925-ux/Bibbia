@@ -1,7 +1,5 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/providers.dart';
 import '../../../l10n/app_localizations.dart';
@@ -12,18 +10,6 @@ class SavedVersesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    if (FirebaseAuth.instance.currentUser == null) {
-      return Scaffold(
-        appBar: AppBar(title: Text(l10n.savedVerses)),
-        body: Center(
-          child: FilledButton(
-            onPressed: () => context.go('/login'),
-            child: Text(l10n.signIn),
-          ),
-        ),
-      );
-    }
-
     final repository = ref.read(userDataRepositoryProvider);
     return DefaultTabController(
       length: 3,

@@ -96,7 +96,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noTranslations =>
-      'لم يتم إعداد أي ترجمة للكتاب المقدس. أضف ترجمة ومحتواها إلى Firestore.';
+      'لا توجد طبعة من الكتاب المقدس مثبتة للقراءة دون اتصال.';
 
   @override
   String get sendQuestion => 'إرسال السؤال';
@@ -106,6 +106,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get readingPlans => 'خطط القراءة';
+
+  @override
+  String get noOfflinePlans =>
+      'لا توجد خطط قراءة دون اتصال متاحة على هذا الجهاز.';
 
   @override
   String days(int count) {

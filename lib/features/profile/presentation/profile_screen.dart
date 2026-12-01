@@ -65,22 +65,20 @@ class ProfileScreen extends ConsumerWidget {
             child: ListTile(
               leading: const Icon(Icons.local_fire_department_outlined),
               title: Text(l10n.profileStats),
-              subtitle: auth.valueOrNull == null
-                  ? Text('${l10n.streak}: 0')
-                  : StreamBuilder(
-                      stream: ref
-                          .read(userDataRepositoryProvider)
-                          .watchReadingStats(),
-                      builder: (context, snapshot) {
-                        final streak =
-                            (snapshot.data?['streakDays'] as num?)?.toInt() ??
-                                0;
-                        final days =
-                            (snapshot.data?['readingDays'] as num?)?.toInt() ??
-                                0;
-                        return Text('${l10n.streak}: $streak · $days');
-                      },
-                    ),
+              subtitle: StreamBuilder(
+                stream:
+                    ref.read(userDataRepositoryProvider).watchReadingStats(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return Text('${l10n.error}: ${snapshot.error}');
+                  }
+                  final streak =
+                      (snapshot.data?['streakDays'] as num?)?.toInt() ?? 0;
+                  final days =
+                      (snapshot.data?['readingDays'] as num?)?.toInt() ?? 0;
+                  return Text('${l10n.streak}: $streak · $days');
+                },
+              ),
             ),
           ),
           Card(
@@ -88,15 +86,15 @@ class ProfileScreen extends ConsumerWidget {
               leading: const Icon(Icons.bookmark_border),
               title: Text(l10n.savedVerses),
               onTap: () => context.go('/saved'),
-              trailing: auth.valueOrNull == null
-                  ? const Text('0')
-                  : StreamBuilder(
-                      stream: ref
-                          .read(userDataRepositoryProvider)
-                          .watchSavedVerses(),
-                      builder: (context, snapshot) =>
-                          Text('${snapshot.data?.length ?? 0}'),
-                    ),
+              trailing: StreamBuilder(
+                stream: ref.read(userDataRepositoryProvider).watchSavedVerses(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return const Icon(Icons.error_outline);
+                  }
+                  return Text('${snapshot.data?.length ?? 0}');
+                },
+              ),
             ),
           ),
           const SizedBox(height: 12),

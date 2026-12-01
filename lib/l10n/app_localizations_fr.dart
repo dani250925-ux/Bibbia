@@ -97,7 +97,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noTranslations =>
-      'Aucune version biblique n’est configurée. Ajoutez une version et son contenu dans Firestore.';
+      'Aucune édition biblique n’est installée pour la lecture hors ligne.';
 
   @override
   String get sendQuestion => 'Envoyer la question';
@@ -107,6 +107,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get readingPlans => 'Parcours de lecture';
+
+  @override
+  String get noOfflinePlans =>
+      'Aucun parcours hors ligne n’est disponible sur cet appareil.';
 
   @override
   String days(int count) {

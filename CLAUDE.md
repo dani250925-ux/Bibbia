@@ -43,11 +43,32 @@ flows. These are an MVP foundation, not evidence that the offline-first,
 complete-reader, privacy, administration, or content-completeness requirements
 are finished.
 
-There is no established SQLite data layer, schema migration framework, durable
-offline mutation queue, verified 66-book content bundle/importer, complete
-account lifecycle, trusted admin workflow, or end-to-end coverage of the
-requested product. See the baseline report shown to the project owner and
-recheck the repository before relying on this snapshot.
+At the pre-phase baseline, there was no established SQLite data layer, schema
+migration framework, durable offline mutation queue, verified 66-book content
+bundle/importer, complete account lifecycle, trusted admin workflow, or
+end-to-end coverage of the requested product. See the baseline report shown to
+the project owner and recheck the repository before relying on this snapshot.
+
+### Phase 3 implementation status
+
+- The local source of truth uses `sqflite` on Android/iOS. SQLite FTS4 with the
+  `unicode61` tokenizer and `remove_diacritics=2` is the tested FTS5-equivalent;
+  no paid service or generated database code is used. `sqflite_common_ffi` is
+  test-only.
+- Schema v2 is created and upgraded through sequential transactions. It
+  contains Bible/provenance, private profile/preferences, reading history,
+  bookmarks/highlights/notes, plan progress/reminders, prayer history, cache,
+  and future sync outbox/tombstones.
+- Startup imports only catalog-approved editions. The WEB importer verifies
+  all 66 books, 1,189 chapters, 31,098 text verses, and five omitted-verse
+  source notes, then records provenance and avoids duplicate imports.
+- Bible, personal-data, and plan repositories are local-first and do not fetch
+  Bible content from Firestore. Firebase configuration is optional for local
+  reading. Sync behavior and identity linking remain Phase 4; no plan or
+  commentary corpus is invented when approved content is unavailable.
+- Automated SQLite/FTS/migration tests run with the bundled FFI adapter.
+  Android/iOS native builds and device smoke tests remain unverified in the
+  current Windows environment because Android SDK/Xcode are unavailable.
 
 ## Target architecture
 

@@ -110,7 +110,11 @@ class FirebaseUserDataRepository implements UserDataRepository {
   }
 
   @override
-  Future<void> saveReadingPosition(String bookId, int chapter) async {
+  Future<void> saveReadingPosition(
+    String bookId,
+    int chapter, {
+    String? translationId,
+  }) async {
     final ref = _firestore.collection('users').doc(_requireUid());
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -134,7 +138,11 @@ class FirebaseUserDataRepository implements UserDataRepository {
       transaction.set(
         ref,
         {
-          'lastRead': {'bookId': bookId, 'chapter': chapter},
+          'lastRead': {
+            'bookId': bookId,
+            'chapter': chapter,
+            if (translationId != null) 'translationId': translationId,
+          },
           'lastReadAt': FieldValue.serverTimestamp(),
           'lastReadDate': todayKey,
           'readingStats': {
