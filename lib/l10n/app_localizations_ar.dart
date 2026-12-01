@@ -24,6 +24,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plans => 'الخطط';
 
   @override
+  String get search => 'بحث';
+
+  @override
+  String get searchHint => 'ابحث عن كلمات أو عبارات';
+
+  @override
+  String get searchInstructions =>
+      'ابحث عن كلمات أو عبارات في ترجمة الكتاب المقدس المحددة.';
+
+  @override
+  String get searchNoResults => 'لم يتم العثور على آيات مطابقة.';
+
+  @override
   String get profile => 'الملف الشخصي';
 
   @override

@@ -24,6 +24,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plans => 'Plans';
 
   @override
+  String get search => 'Search';
+
+  @override
+  String get searchHint => 'Search words or phrases';
+
+  @override
+  String get searchInstructions =>
+      'Search the selected Bible version by word or phrase.';
+
+  @override
+  String get searchNoResults => 'No matching verses found.';
+
+  @override
   String get profile => 'Profile';
 
   @override

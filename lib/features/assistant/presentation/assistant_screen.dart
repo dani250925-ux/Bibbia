@@ -37,6 +37,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       return;
     }
     try {
+      final localeId = Localizations.localeOf(context).toLanguageTag();
       final available = await _speech.initialize(
         onStatus: (status) {
           if (status == 'done' && mounted) {
@@ -55,7 +56,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
         throw StateError('Speech recognition is not available on this device.');
       }
       await _speech.listen(
-        localeId: Localizations.localeOf(context).toLanguageTag(),
+        listenOptions: SpeechListenOptions(localeId: localeId),
         onResult: (result) {
           _questionController.text = result.recognizedWords;
           _questionController.selection = TextSelection.collapsed(
@@ -100,8 +101,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(authStateChangesProvider).valueOrNull;
-    final historyStream =
-        ref.watch(assistantRepositoryProvider).watchHistory();
+    final historyStream = ref.watch(assistantRepositoryProvider).watchHistory();
     return Scaffold(
       appBar: AppBar(title: Text(l10n.assistant)),
       body: Column(
@@ -141,8 +141,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                         );
                       }
                       if (!snapshot.hasData) {
-                        return const Center(
-                            child: CircularProgressIndicator());
+                        return const Center(child: CircularProgressIndicator());
                       }
                       final entries =
                           snapshot.data!.reversed.toList(growable: false);

@@ -103,7 +103,8 @@ class ProfileScreen extends ConsumerWidget {
           Text(l10n.language, style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
-            value: Localizations.localeOf(context).languageCode,
+            key: ValueKey(Localizations.localeOf(context).languageCode),
+            initialValue: Localizations.localeOf(context).languageCode,
             decoration: InputDecoration(labelText: l10n.language),
             items: [
               for (final entry in _languages.entries)

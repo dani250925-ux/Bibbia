@@ -24,6 +24,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plans => 'Parcours';
 
   @override
+  String get search => 'Rechercher';
+
+  @override
+  String get searchHint => 'Rechercher des mots ou des phrases';
+
+  @override
+  String get searchInstructions =>
+      'Recherchez des mots ou des phrases dans la version biblique sélectionnée.';
+
+  @override
+  String get searchNoResults => 'Aucun verset correspondant.';
+
+  @override
   String get profile => 'Profil';
 
   @override

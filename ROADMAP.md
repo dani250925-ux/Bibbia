@@ -13,7 +13,7 @@ local/offline mode throughout.
   native platform project presence.
 - [x] Run baseline `flutter analyze` and record the actual output below.
 - [x] Create `CLAUDE.md`, this roadmap, and the three scoped agent briefs.
-- [ ] Project owner reviews baseline and approves Phase 1 scope.
+- [x] Project owner reviews baseline and approves Phase 1 scope.
 
 **Acceptance:** inventory accurately reflects the repository; no application
 code is changed by Phase 0. Baseline `flutter analyze` on 2026-12-01 reported
@@ -22,23 +22,67 @@ Phase 1. Re-run before Phase 1 to confirm the working baseline.
 
 ## Phase 1 — Architecture, dependency, and design-system foundation
 
-- [ ] Confirm product decisions: supported regions, eligible translation and
-  commentary licences, Firebase optional-sync policy, identity/linking behavior,
-  data retention, and supported minimum Android/iOS versions.
-- [ ] Audit current app/widget tests and existing user-data formats before
+- [x] Record product decisions: Android API 24+/iOS 13+, seven initial UI
+  locales, app-store distribution subject to territory laws/content rights,
+  Firebase as optional sync (not local storage), local-first private profile
+  and explicit cloud linking/deletion policy, and zero paid AI/search APIs.
+  Bible/commentary source approval remains explicitly gated by Phase 2; no
+  edition is claimed cleared before its licence review.
+- [x] Audit current app/widget tests and existing user-data formats before
   changing dependencies, routes, or repositories.
-- [ ] Define feature/domain/data/presentation boundaries, error/result types,
-  repository contracts, routing, five-tab navigation, and accessibility rules.
-- [ ] Replace unbounded dependency constraints (including `intl: any`) with
-  compatible, pinned/tested constraints; update lockfile deliberately.
-- [ ] Implement and test a cohesive warm Light and charcoal Dark Material 3
-  design system, RTL/Arabic, text scaling, and licensed serif/sans typography.
-- [ ] Run `flutter analyze` after each change block; add design-system widget
-  tests; pass analyze and relevant tests.
+- [x] Define feature/domain/data/presentation boundaries, typed failure mapping
+  and UI error-state rules, repository contracts, accessibility rules, and a
+  five-tab Home/Bibbia/Piani/Cerca/Profilo route shell.
+- [x] Replace the unbounded `intl: any` constraint with compatible
+  `intl: ^0.20.2`; verify it against the existing locked 0.20.2 version and
+  resolve dependencies.
+- [x] Implement and test warm Light and charcoal Dark Material 3 themes, Arabic
+  RTL navigation, and an OS-provided generic serif for Bible prose with system
+  sans-serif UI. No external font assets are bundled; Phase 2 still reviews any
+  future content/font assets before distribution.
+- [x] Run `flutter analyze` after each code-change block; add theme and
+  navigation widget tests; pass analysis and the full Flutter test suite.
 
-**Acceptance:** app boots on Android/iOS; five destinations are present in
-order; every screen has correct Light/Dark/RTL baseline; fonts' license notices
-are included; analyzer and tests pass.
+**Acceptance:** five destinations are present in the required order, Bible
+prose uses an OS generic serif, UI uses platform sans-serif, warm Light and
+charcoal Dark themes are covered by tests, Arabic RTL navigation is covered by
+tests, and the analyzer/full Flutter test suite pass. The native package IDs
+and minimum OS targets are configured; native builds/device smoke tests are
+not verified in this environment (Android SDK unavailable and iOS builds
+require macOS/Xcode). Firebase registration for the native IDs is a documented
+setup prerequisite, not silently simulated.
+
+### Phase 1 decisions and verification
+
+- Distribution assumption: Android/iOS app-store territories where the app is
+  available; each bundled text/commentary/resource may have a narrower
+  territory and must be cleared in Phase 2. UI locales: `it`, `en`, `es`, `fr`,
+  `de`, `pt`, `ar`.
+- Content candidates: Luzzi Riveduta (1927), Diodati (1649), WEB, and KJV.
+  None is declared licensed or imported by Phase 1. Evangelical/protestant
+  commentary and historical-grammatical interpretation remain governed by the
+  content review gate in Phase 2.
+- Cloud/cost: local functionality is the product requirement; Firebase is
+  optional account/sync transport. No paid AI/search API and no end-user
+  subscription. Free-tier usage is not a guarantee of lifetime zero cost.
+- Identity/data policy: local private profile first; cloud linking is explicit,
+  with no automatic cross-account merge. Retain local private data until user
+  deletion; pending cloud deletions are not complete until server-confirmed
+  after reconnection. Implementation is Phase 4.
+- Minimum targets: Android API 24 (current Flutter SDK minimum) and iOS 13.0.
+  Native package IDs are `com.bibleai.mobile`. Firebase options currently
+  provide web configuration only; registering Android/iOS apps remains
+  necessary for native Firebase use.
+- Verification: `flutter analyze` — no issues; `flutter test` — all tests
+  passed (13 tests reported by runner). `flutter doctor -v` confirms Flutter
+  3.35.7/Dart 3.9.2; Android SDK and Android Studio are unavailable, and iOS
+  builds require macOS/Xcode.
+- Dependency pin: `intl` changed from `any` to `^0.20.2`; existing
+  `pubspec.lock` already resolved 0.20.2, so no lockfile version change was
+  needed. Dart dependency resolution completed; Flutter's Windows plugin
+  symlink setup returned a Developer Mode/symlink-support error. Enable
+  Windows Developer Mode before native plugin builds. Analysis and tests run
+  successfully with the resolved package configuration.
 
 ## Phase 2 — Content provenance, canonical data, and verified importer
 

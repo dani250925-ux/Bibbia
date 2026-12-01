@@ -93,6 +93,18 @@ Persist an operation before showing a mutation as saved. A failed sync must
 never roll back or hide locally committed data. Document recovery for sign-out,
 account switching, reinstall, conflict, and interrupted migration.
 
+### Domain errors and presentation states
+
+Domain and repository contracts must not expose Firebase/SQLite exception
+types. Map I/O, authorization, validation, missing-content, migration, and
+conflict errors to typed feature/domain failures at the data boundary. Preserve
+the cause for diagnostics without logging private content or secrets.
+Presentation must distinguish loading, empty, offline-with-local-data,
+permission-denied, retryable sync failure, validation error, and fatal local
+storage failure. Never convert an exception into an empty success result. A
+locally committed offline change remains successful locally even while its
+cloud-sync state is pending or failed.
+
 ## Product and design requirements
 
 ### Bible-app foundations

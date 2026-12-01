@@ -8,6 +8,7 @@ import '../../features/home/presentation/home_screen.dart';
 import '../../features/plans/presentation/plans_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/profile/presentation/saved_verses_screen.dart';
+import '../../features/search/presentation/search_screen.dart';
 import 'app_shell.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -40,6 +41,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/plans',
             builder: (context, state) => const PlansScreen(),
+          ),
+          GoRoute(
+            path: '/search',
+            builder: (context, state) => const SearchScreen(),
           ),
           GoRoute(
             path: '/profile',

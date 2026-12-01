@@ -138,6 +138,30 @@ abstract class AppLocalizations {
   /// **'Plans'**
   String get plans;
 
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search words or phrases'**
+  String get searchHint;
+
+  /// No description provided for @searchInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the selected Bible version by word or phrase.'**
+  String get searchInstructions;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching verses found.'**
+  String get searchNoResults;
+
   /// No description provided for @profile.
   ///
   /// In en, this message translates to:

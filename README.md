@@ -12,26 +12,27 @@ Architecture layout.
 ## Requirements
 
 - Flutter 3.27+ and the matching Dart SDK
-- Android Studio / Android SDK for Android builds
-- Xcode and CocoaPods for iOS builds
+- Android Studio / Android SDK for Android builds (minimum API 24)
+- Xcode and CocoaPods for iOS builds (minimum iOS 13.0; iOS release builds
+  require macOS)
 - A Firebase project with Authentication, Cloud Firestore, Storage, and Cloud
   Messaging enabled
 
-## Create the native platform scaffolding
+## Development setup
 
-This workspace contains the Flutter/Dart app source. Generate the standard
-Android and iOS host projects with the installed Flutter SDK:
+Android and iOS host projects are already included. Keep their Firebase,
+application-ID, and signing configuration; do not regenerate them.
 
-```powershell
-flutter create --platforms=android,ios --project-name bible_ai .
-```
-
-Then resolve packages and generate localized Dart code:
+Resolve packages and generate localized Dart code:
 
 ```powershell
 flutter pub get
 flutter gen-l10n
 ```
+
+On Windows, Flutter plugins need symbolic-link support. Enable Windows
+Developer Mode before resolving/building plugins if Flutter reports that
+symlinks are unavailable.
 
 Deploy the Firestore and Storage rules and composite indexes after selecting a
 Firebase project:
@@ -51,8 +52,7 @@ flutter test
 ## Firebase setup
 
 1. Create Android and iOS apps in Firebase using the Android application ID
-   `com.example.bible_ai` (or update it in the generated Android project) and
-   your iOS bundle ID.
+   and iOS bundle ID `com.bibleai.mobile`.
 2. Install and authenticate the FlutterFire CLI, then run
    `flutterfire configure`. Ensure the generated native configuration files
    are installed in the Android and iOS host projects. `main.dart` initializes
@@ -75,7 +75,48 @@ flutter test
    13.0 or later for the Apple sign-in plugin.
 
 Missing Firebase configuration is shown as an explicit startup setup screen;
-no credentials or API keys are embedded in this repository.
+no private credentials or service-account keys are embedded in this repository.
+The generated Firebase client options are public app configuration, not server
+credentials.
+
+Release signing keys are intentionally not included or configured with the
+debug certificate. Configure signing credentials in the protected release
+pipeline before publishing.
+
+The Android package and iOS bundle identifier are both `com.bibleai.mobile`.
+Register those exact IDs in Firebase and Apple/Google sign-in before enabling
+the corresponding native integrations. The checked-in FlutterFire options
+currently configure web only, so native Firebase setup remains required.
+
+## Phase 1 design and product decisions
+
+- The supported clients are Android API 24+ and iOS 13.0+. The initial UI
+  locales are Italian, English, Spanish, French, German, Portuguese, and Arabic.
+- The app may be distributed in Android/iOS store territories, subject to store
+  availability and applicable law. Bible editions and reference resources are
+  not assumed legal in every territory; Phase 2 must document distribution
+  rights before bundling each source.
+- Luzzi Riveduta (1927), Diodati (1649), WEB, and KJV are candidate editions
+  requested for review, not a declaration that all four are cleared for
+  redistribution. The same source-by-source review applies to Protestant
+  commentaries and cross-reference datasets. No unapproved text is bundled.
+- Firebase is optional cloud account/sync infrastructure, never the source of
+  truth for core offline reading. No paid AI or search API is part of the
+  product. Firebase free-tier quotas are not a lifetime zero-cost guarantee;
+  local functionality must remain available when cloud service is disabled.
+- Local private content belongs to the device's active local profile until the
+  user deletes it. A cloud-linked identity is explicit; account linking must
+  not silently merge or expose records. Deletion of pending cloud data must be
+  verified after reconnection; implementation is tracked in Phase 4.
+- Light mode uses warm paper `#F7F3E9`, surface `#FFFCF5`, and ink `#2A2823`;
+  Dark mode uses charcoal `#17191B` / `#202326`, not black backgrounds.
+  Bible prose uses the OS-provided generic serif and UI uses Flutter/platform
+  sans-serif defaults. No font files are bundled or downloaded; therefore no
+  third-party font redistribution is introduced in Phase 1.
+
+The current search screen calls the existing Firebase-backed repository; it is
+not yet offline search. Phase 3 must move it to local SQLite/FTS before it can
+meet the offline product requirement.
 
 ## Firestore content contract
 

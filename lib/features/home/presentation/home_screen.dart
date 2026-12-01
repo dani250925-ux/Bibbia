@@ -35,7 +35,7 @@ class HomeScreen extends ConsumerWidget {
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 20),
-          _VerseOfDayCard(),
+          const _VerseOfDayCard(),
           const SizedBox(height: 16),
           _ContinueReadingCard(
             title: l10n.continueReading,

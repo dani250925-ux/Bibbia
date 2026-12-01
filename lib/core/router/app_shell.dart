@@ -8,7 +8,7 @@ class AppShell extends StatelessWidget {
 
   final Widget child;
 
-  static const _locations = ['/', '/bible', '/assistant', '/plans', '/profile'];
+  static const _locations = ['/', '/bible', '/plans', '/search', '/profile'];
 
   @override
   Widget build(BuildContext context) {
@@ -19,15 +19,15 @@ class AppShell extends StatelessWidget {
     final labels = [
       l10n.home,
       l10n.bible,
-      l10n.assistant,
       l10n.plans,
+      l10n.search,
       l10n.profile,
     ];
     const icons = [
       Icons.home_outlined,
       Icons.menu_book_outlined,
-      Icons.auto_awesome_outlined,
       Icons.calendar_month_outlined,
+      Icons.search,
       Icons.person_outline,
     ];
     return Scaffold(

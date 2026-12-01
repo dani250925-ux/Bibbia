@@ -9,6 +9,7 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../../core/providers.dart';
 import '../../../core/services/audio_bible_service.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/bible_book.dart';
 import '../domain/bible_translation.dart';
@@ -245,6 +246,8 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
           if (translations.isEmpty) {
             return Center(child: Text(l10n.noTranslations));
           }
+          final requestedTranslation =
+              GoRouterState.of(context).uri.queryParameters['translation'];
           final translationId = _translationId;
           if (translationId == null ||
               !translations.any(
@@ -257,8 +260,13 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
                   !translations.any(
                     (translation) => translation.id == currentTranslationId,
                   )) {
+                final requestedTranslations = translations.where(
+                  (translation) => translation.id == requestedTranslation,
+                );
                 setState(() {
-                  _translationId = translations.first.id;
+                  _translationId = requestedTranslations.isEmpty
+                      ? translations.first.id
+                      : requestedTranslations.first.id;
                   _bookId = null;
                   _chapter = 1;
                   _verses = null;
@@ -558,7 +566,12 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(verse.text, style: const TextStyle(height: 1.5)),
+                      Text(
+                        verse.text,
+                        style: AppTheme.bibleSerif(
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         verse.reference,

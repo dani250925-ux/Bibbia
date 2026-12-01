@@ -1,4 +1,4 @@
-package com.example.bible_ai
+package com.bibleai.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 

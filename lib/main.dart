@@ -33,10 +33,12 @@ class _BibleAiBootstrapState extends State<BibleAiBootstrap> {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
-      if (mounted) setState(() {
-        _initialized = true;
-        _initializationError = null;
-      });
+      if (mounted) {
+        setState(() {
+          _initialized = true;
+          _initializationError = null;
+        });
+      }
     } catch (error) {
       if (mounted) setState(() => _initializationError = error);
     }
