@@ -215,4 +215,56 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noteHint => 'Añade una nota personal';
+
+  @override
+  String get readerSettings => 'Ajustes de lectura';
+
+  @override
+  String get compareTranslations => 'Comparar traducciones';
+
+  @override
+  String get comparisonTranslation => 'Segunda traducción';
+
+  @override
+  String get readerFontSize => 'Tamaño del texto bíblico';
+
+  @override
+  String get readerLineHeight => 'Espaciado entre líneas';
+
+  @override
+  String get readerMargins => 'Márgenes de página';
+
+  @override
+  String get readerNightMode => 'Lectura nocturna';
+
+  @override
+  String get selectVerses => 'Seleccionar versículos';
+
+  @override
+  String get bookmark => 'Marcador';
+
+  @override
+  String get highlightColor => 'Color de resaltado';
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String get share => 'Compartir';
+
+  @override
+  String get edit => 'Editar';
+
+  @override
+  String get delete => 'Eliminar';
+
+  @override
+  String get changeColor => 'Cambiar color';
+
+  @override
+  String get noComparisonTranslation =>
+      'Instala otra edición bíblica para comparar traducciones.';
+
+  @override
+  String get verseCopied => 'Pasaje copiado al portapapeles.';
 }

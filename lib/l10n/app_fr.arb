@@ -65,5 +65,22 @@
   "setupDescription": "Ajoutez les fichiers de configuration Firebase pour Android et iOS, puis redémarrez l’application.",
   "retry": "Réessayer",
   "error": "Une erreur est survenue",
-  "noteHint": "Ajouter une note personnelle"
+  "noteHint": "Ajouter une note personnelle",
+  "readerSettings": "Réglages de lecture",
+  "compareTranslations": "Comparer les traductions",
+  "comparisonTranslation": "Deuxième traduction",
+  "readerFontSize": "Taille du texte biblique",
+  "readerLineHeight": "Interligne",
+  "readerMargins": "Marges de page",
+  "readerNightMode": "Lecture nocturne",
+  "selectVerses": "Sélectionner des versets",
+  "bookmark": "Signet",
+  "highlightColor": "Couleur de surlignage",
+  "copy": "Copier",
+  "share": "Partager",
+  "edit": "Modifier",
+  "delete": "Supprimer",
+  "changeColor": "Changer la couleur",
+  "noComparisonTranslation": "Installez une autre édition biblique pour comparer les traductions.",
+  "verseCopied": "Passage copié dans le presse-papiers."
 }

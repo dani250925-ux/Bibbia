@@ -65,5 +65,22 @@
   "setupDescription": "Aggiungi i file di configurazione Firebase per Android e iOS, poi riavvia l'app.",
   "retry": "Riprova",
   "error": "Si è verificato un errore",
-  "noteHint": "Aggiungi una nota personale"
+  "noteHint": "Aggiungi una nota personale",
+  "readerSettings": "Impostazioni di lettura",
+  "compareTranslations": "Confronta le traduzioni",
+  "comparisonTranslation": "Seconda traduzione",
+  "readerFontSize": "Dimensione del testo biblico",
+  "readerLineHeight": "Interlinea",
+  "readerMargins": "Margini della pagina",
+  "readerNightMode": "Lettura notturna",
+  "selectVerses": "Seleziona versetti",
+  "bookmark": "Segnalibro",
+  "highlightColor": "Colore evidenziazione",
+  "copy": "Copia",
+  "share": "Condividi",
+  "edit": "Modifica",
+  "delete": "Elimina",
+  "changeColor": "Cambia colore",
+  "noComparisonTranslation": "Installa un'altra edizione biblica per confrontare le traduzioni.",
+  "verseCopied": "Passo copiato negli appunti."
 }

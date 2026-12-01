@@ -165,6 +165,51 @@ class LocalUserDataRepository implements UserDataRepository {
   }
 
   @override
+  Future<void> saveHighlight(BibleVerse verse, String color) async {
+    if (!RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(color)) {
+      throw ArgumentError.value(color, 'color', 'Expected a six-digit hex.');
+    }
+    await _database.transaction((transaction) async {
+      final ownerId = await _activeOwner(transaction);
+      final createdAt = _now();
+      await transaction.insert(
+        'highlights',
+        {
+          ..._verseFields(verse, ownerId),
+          'color': color.toUpperCase(),
+          'created_at': createdAt,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await _outbox.enqueue(
+        transaction,
+        ownerId: ownerId,
+        entityType: 'highlight',
+        entityId: verse.id,
+        operationType: 'upsert',
+        payload: {
+          ..._syncVerseFields(verse),
+          'color': color.toUpperCase(),
+          'createdAt': createdAt,
+        },
+        revision: createdAt,
+      );
+    });
+  }
+
+  @override
+  Future<void> deleteSavedVerse(BibleVerse verse) =>
+      _deletePrivateRecord('bookmarks', 'bookmark', verse);
+
+  @override
+  Future<void> deleteHighlight(BibleVerse verse) =>
+      _deletePrivateRecord('highlights', 'highlight', verse);
+
+  @override
+  Future<void> deleteNote(BibleVerse verse) =>
+      _deletePrivateRecord('notes', 'note', verse);
+
+  @override
   Future<void> saveReadingPosition(
     String bookId,
     int chapter, {
@@ -369,6 +414,31 @@ class LocalUserDataRepository implements UserDataRepository {
 
   String _rowId(String ownerId, String id) =>
       ownerId == 'local' ? id : '$ownerId::$id';
+
+  Future<void> _deletePrivateRecord(
+    String table,
+    String entityType,
+    BibleVerse verse,
+  ) async {
+    await _database.transaction((transaction) async {
+      final ownerId = await _activeOwner(transaction);
+      await transaction.delete(
+        table,
+        where: 'id = ? AND owner_id = ?',
+        whereArgs: [_rowId(ownerId, verse.id), ownerId],
+      );
+      final deletedAt = _now();
+      await _outbox.enqueue(
+        transaction,
+        ownerId: ownerId,
+        entityType: entityType,
+        entityId: verse.id,
+        operationType: 'delete',
+        payload: {'verseId': verse.id, 'deletedAt': deletedAt},
+        revision: deletedAt,
+      );
+    });
+  }
 
   Future<String> _activeOwner([Transaction? transaction]) async {
     final rows = transaction == null

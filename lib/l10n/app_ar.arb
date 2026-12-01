@@ -65,5 +65,22 @@
   "setupDescription": "أضف ملفات إعداد Firebase لنظامي Android وiOS، ثم أعد تشغيل التطبيق.",
   "retry": "إعادة المحاولة",
   "error": "حدث خطأ ما",
-  "noteHint": "أضف ملاحظة شخصية"
+  "noteHint": "أضف ملاحظة شخصية",
+  "readerSettings": "إعدادات القراءة",
+  "compareTranslations": "مقارنة الترجمات",
+  "comparisonTranslation": "الترجمة الثانية",
+  "readerFontSize": "حجم نص الكتاب المقدس",
+  "readerLineHeight": "تباعد الأسطر",
+  "readerMargins": "هوامش الصفحة",
+  "readerNightMode": "القراءة الليلية",
+  "selectVerses": "تحديد الآيات",
+  "bookmark": "إشارة مرجعية",
+  "highlightColor": "لون التظليل",
+  "copy": "نسخ",
+  "share": "مشاركة",
+  "edit": "تعديل",
+  "delete": "حذف",
+  "changeColor": "تغيير اللون",
+  "noComparisonTranslation": "ثبّت طبعة أخرى من الكتاب المقدس لمقارنة الترجمات.",
+  "verseCopied": "تم نسخ المقطع إلى الحافظة."
 }

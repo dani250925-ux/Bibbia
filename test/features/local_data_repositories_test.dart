@@ -68,6 +68,8 @@ void main() {
     await userData.toggleSavedVerse(verse);
     await userData.toggleHighlight(verse);
     await userData.saveNote(verse, 'A private offline note.');
+    await userData.saveNote(verse, 'An edited private offline note.');
+    await userData.saveHighlight(verse, '#AABBCC');
     await expectLater(
       userData.saveNote(verse, 'x' * 10001),
       throwsArgumentError,
@@ -104,9 +106,15 @@ void main() {
       isFalse,
     );
     final reopenedUserData = LocalUserDataRepository(database);
-    expect(await reopenedUserData.watchSavedVerses().first, hasLength(1));
-    expect(await reopenedUserData.watchHighlights().first, hasLength(1));
-    expect(await reopenedUserData.watchNotes().first, hasLength(1));
+    final savedVerses = await reopenedUserData.watchSavedVerses().first;
+    expect(savedVerses, hasLength(1));
+    expect(savedVerses.single['verseId'], verse.id);
+    final highlights = await reopenedUserData.watchHighlights().first;
+    expect(highlights, hasLength(1));
+    expect(highlights.single['color'], '#AABBCC');
+    final notes = await reopenedUserData.watchNotes().first;
+    expect(notes, hasLength(1));
+    expect(notes.single['note'], 'An edited private offline note.');
     expect(
       (await reopenedUserData.getReadingPosition())?['bookId'],
       'genesis',
@@ -119,6 +127,21 @@ void main() {
       await LocalBibleRepository(database).search('engwebp', 'beginning'),
       isNotEmpty,
     );
+    await expectLater(
+      reopenedUserData.saveHighlight(verse, 'gold'),
+      throwsArgumentError,
+    );
+    await reopenedUserData.saveHighlight(verse, '#AABBCC');
+    expect(
+      (await reopenedUserData.watchHighlights().first).single['color'],
+      '#AABBCC',
+    );
+    await reopenedUserData.deleteHighlight(verse);
+    await reopenedUserData.deleteNote(verse);
+    await reopenedUserData.deleteSavedVerse(verse);
+    expect(await reopenedUserData.watchHighlights().first, isEmpty);
+    expect(await reopenedUserData.watchNotes().first, isEmpty);
+    expect(await reopenedUserData.watchSavedVerses().first, isEmpty);
     await database.close();
   });
 

@@ -485,6 +485,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a personal note'**
   String get noteHint;
+
+  /// No description provided for @readerSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reader settings'**
+  String get readerSettings;
+
+  /// No description provided for @compareTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare translations'**
+  String get compareTranslations;
+
+  /// No description provided for @comparisonTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Second translation'**
+  String get comparisonTranslation;
+
+  /// No description provided for @readerFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Bible text size'**
+  String get readerFontSize;
+
+  /// No description provided for @readerLineHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Line spacing'**
+  String get readerLineHeight;
+
+  /// No description provided for @readerMargins.
+  ///
+  /// In en, this message translates to:
+  /// **'Page margins'**
+  String get readerMargins;
+
+  /// No description provided for @readerNightMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Night reading'**
+  String get readerNightMode;
+
+  /// No description provided for @selectVerses.
+  ///
+  /// In en, this message translates to:
+  /// **'Select verses'**
+  String get selectVerses;
+
+  /// No description provided for @bookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get bookmark;
+
+  /// No description provided for @highlightColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight color'**
+  String get highlightColor;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @changeColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Change color'**
+  String get changeColor;
+
+  /// No description provided for @noComparisonTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Install another Bible edition to compare translations.'**
+  String get noComparisonTranslation;
+
+  /// No description provided for @verseCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Passage copied to clipboard.'**
+  String get verseCopied;
 }
 
 class _AppLocalizationsDelegate

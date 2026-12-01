@@ -212,4 +212,56 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noteHint => 'أضف ملاحظة شخصية';
+
+  @override
+  String get readerSettings => 'إعدادات القراءة';
+
+  @override
+  String get compareTranslations => 'مقارنة الترجمات';
+
+  @override
+  String get comparisonTranslation => 'الترجمة الثانية';
+
+  @override
+  String get readerFontSize => 'حجم نص الكتاب المقدس';
+
+  @override
+  String get readerLineHeight => 'تباعد الأسطر';
+
+  @override
+  String get readerMargins => 'هوامش الصفحة';
+
+  @override
+  String get readerNightMode => 'القراءة الليلية';
+
+  @override
+  String get selectVerses => 'تحديد الآيات';
+
+  @override
+  String get bookmark => 'إشارة مرجعية';
+
+  @override
+  String get highlightColor => 'لون التظليل';
+
+  @override
+  String get copy => 'نسخ';
+
+  @override
+  String get share => 'مشاركة';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get changeColor => 'تغيير اللون';
+
+  @override
+  String get noComparisonTranslation =>
+      'ثبّت طبعة أخرى من الكتاب المقدس لمقارنة الترجمات.';
+
+  @override
+  String get verseCopied => 'تم نسخ المقطع إلى الحافظة.';
 }

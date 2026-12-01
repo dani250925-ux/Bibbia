@@ -221,25 +221,31 @@ locally and with Firebase Emulator; no secret is present in app assets/source.
 
 ## Phase 5 — Complete Bible reader and personal study
 
-- [ ] Implement offline translation, book, chapter, and verse selection,
+- [x] Implement offline translation, book, chapter, and verse selection,
   continuous/fluid reading, location restoration, and direct passage links.
-- [ ] Implement parallel comparison of two or more installed translations and
+- [x] Implement parallel comparison of two or more installed translations and
   persist reader translation/display preferences.
-- [ ] Implement Bible serif, size, line height, margins, line wrapping, and
+- [x] Implement Bible serif, size, line height, margins, line wrapping, and
   day/night preferences, accessible controls, and low-distraction reading.
-- [ ] Implement single and contiguous multi-verse selection with clearly
+- [x] Implement single and contiguous multi-verse selection with clearly
   contextual actions: multi-colour highlights, bookmark toggle, editable
   private note, copy, and OS share sheet.
-- [ ] Persist and render all personal study actions from SQLite immediately
+- [x] Persist and render all personal study actions from SQLite immediately
   offline; synchronize them without duplicate records.
-- [ ] Implement note/highlight/bookmark editing, deletion, retrieval, and
+- [x] Implement note/highlight/bookmark editing, deletion, retrieval, and
   content/reference navigation; no action may be display-only.
-- [ ] Add reader widget/repository tests for selection ranges, translation
+- [x] Add reader widget/repository tests for selection ranges, translation
   alignment, navigation boundaries, persistence, offline restart, and sharing.
 
 **Acceptance:** a test can select any valid verse, apply/edit/remove each
 action, kill/restart offline, and retrieve the exact state; translation
 comparison and reader settings survive restart; no incomplete menu action.
+Verified with the complete Flutter test suite (54 tests), including the
+multi-subscriber database watcher regression, reader comparison/range/share
+widget test, navigation and alignment tests, and SQLite offline persistence
+across database reopen. `flutter analyze --no-pub --no-fatal-infos` reports no
+errors; remaining infos are Flutter SDK deprecations in Material/localization
+APIs.
 
 ## Phase 6 — Search, citations, references, and study library
 

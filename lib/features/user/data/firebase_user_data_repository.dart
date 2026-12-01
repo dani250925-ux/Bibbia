@@ -107,6 +107,50 @@ class FirebaseUserDataRepository implements UserDataRepository {
   }
 
   @override
+  Future<void> saveHighlight(BibleVerse verse, String color) async {
+    if (!RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(color)) {
+      throw ArgumentError.value(color, 'color', 'Expected a six-digit hex.');
+    }
+    await _firestore
+        .collection('users')
+        .doc(_requireUid())
+        .collection('highlights')
+        .doc(verse.id)
+        .set({
+      'verseId': verse.id,
+      'translationId': verse.translationId,
+      'reference': verse.reference,
+      'color': color.toUpperCase(),
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
+  Future<void> deleteSavedVerse(BibleVerse verse) async {
+    await _savedVerses.doc(verse.id).delete();
+  }
+
+  @override
+  Future<void> deleteHighlight(BibleVerse verse) async {
+    await _firestore
+        .collection('users')
+        .doc(_requireUid())
+        .collection('highlights')
+        .doc(verse.id)
+        .delete();
+  }
+
+  @override
+  Future<void> deleteNote(BibleVerse verse) async {
+    await _firestore
+        .collection('users')
+        .doc(_requireUid())
+        .collection('notes')
+        .doc(verse.id)
+        .delete();
+  }
+
+  @override
   Future<void> saveReadingPosition(
     String bookId,
     int chapter, {

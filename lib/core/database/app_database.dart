@@ -51,13 +51,33 @@ class AppDatabase {
     return AppDatabase._(database);
   }
 
-  Stream<T> watch<T>(Future<T> Function() load) async* {
-    final changes = _changes.stream;
-    yield await load();
-    await for (final _ in changes) {
-      yield await load();
-    }
-  }
+  Stream<T> watch<T>(Future<T> Function() load) => Stream<T>.multi(
+        (controller) {
+          var cancelled = false;
+          var refreshQueue = Future<void>.value();
+          late final StreamSubscription<void> changes;
+
+          void refresh() {
+            refreshQueue = refreshQueue.then((_) async {
+              if (cancelled) return;
+              try {
+                final value = await load();
+                if (!cancelled) controller.add(value);
+              } catch (error, stackTrace) {
+                if (!cancelled) controller.addError(error, stackTrace);
+              }
+            });
+          }
+
+          changes = _changes.stream.listen((_) => refresh());
+          controller.onCancel = () async {
+            cancelled = true;
+            await changes.cancel();
+          };
+          refresh();
+        },
+        isBroadcast: true,
+      );
 
   Future<T> transaction<T>(Future<T> Function(Transaction) action) async {
     final result = await _database.transaction<T>(action);

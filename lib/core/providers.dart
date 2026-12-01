@@ -10,12 +10,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 
 import '../features/bible/data/local_bible_repository.dart';
+import '../features/bible/data/local_reader_preferences_repository.dart';
 import '../features/assistant/data/firestore_assistant_repository.dart';
 import '../features/assistant/domain/assistant_repository.dart';
 import '../features/auth/data/firebase_auth_repository.dart';
 import '../features/auth/data/local_identity_repository.dart';
 import '../features/auth/domain/auth_repository.dart';
 import '../features/bible/domain/bible_repository.dart';
+import '../features/bible/domain/reader_preferences_repository.dart';
 import '../features/plans/data/local_reading_plan_repository.dart';
 import '../features/plans/domain/reading_plan_repository.dart';
 import '../features/profile/data/local_account_data_repository.dart';
@@ -112,6 +114,10 @@ final connectivitySyncSchedulerProvider =
 });
 final bibleRepositoryProvider = Provider<BibleRepository>(
   (ref) => LocalBibleRepository(ref.watch(appDatabaseProvider)),
+);
+final readerPreferencesRepositoryProvider =
+    Provider<ReaderPreferencesRepository>(
+  (ref) => LocalReaderPreferencesRepository(ref.watch(appDatabaseProvider)),
 );
 final userDataRepositoryProvider = Provider<UserDataRepository>(
   (ref) => LocalUserDataRepository(ref.watch(appDatabaseProvider)),

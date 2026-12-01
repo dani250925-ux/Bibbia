@@ -8,6 +8,38 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 void main() {
   setUpAll(sqfliteFfiInit);
 
+  test('watch streams support concurrent subscribers and refreshes', () async {
+    final directory =
+        await Directory.systemTemp.createTemp('bible-ai-watch-stream-');
+    final database = await AppDatabase.open(
+      databasePath: path.join(directory.path, 'watch.sqlite3'),
+      factory: databaseFactoryFfi,
+    );
+    addTearDown(() async {
+      await database.close();
+      await directory.delete(recursive: true);
+    });
+
+    var loads = 0;
+    final stream = database.watch(() async => ++loads);
+    final firstValues = <int>[];
+    final secondValues = <int>[];
+    final firstSubscription = stream.listen(firstValues.add);
+    final secondSubscription = stream.listen(secondValues.add);
+    addTearDown(firstSubscription.cancel);
+    addTearDown(secondSubscription.cancel);
+
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(stream.isBroadcast, isTrue);
+    expect(firstValues, hasLength(1));
+    expect(secondValues, hasLength(1));
+
+    database.notifyChanged();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(firstValues, hasLength(2));
+    expect(secondValues, hasLength(2));
+  });
+
   test('upgrades v2 private records and outbox into local account namespace',
       () async {
     final directory =
