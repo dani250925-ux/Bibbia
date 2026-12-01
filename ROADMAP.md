@@ -86,32 +86,47 @@ setup prerequisite, not silently simulated.
 
 ## Phase 2 — Content provenance, canonical data, and verified importer
 
-- [ ] Record the exact source URL/version, checksum, licence text, rights
+- [x] Record the exact source URL/version, checksum, licence text, rights
   holder, attribution, modification/bundling permissions, and territory for
-  every Bible edition, commentary, cross-reference dataset, font, and media
-  source.
-- [ ] Obtain explicit legal/content approval for each proposed edition,
-  including Luzzi Riveduta (1927), Diodati (1649), WEB, KJV and all commentary
-  sources; replace any source that is not cleared for the target distribution.
-- [ ] Define a canonical 66-book/39-OT/27-NT manifest with approved chapter
-  totals, stable book/chapter/verse identifiers, translation metadata, and
+  every bundled item; record unavailable rights and block unverified Bible,
+  commentary, cross-reference, font, and media candidates.
+- [x] Verify that the WEB source expressly dedicates the text to the public
+  domain and permits redistribution.
+- [ ] Obtain sufficient exact-edition rights/provenance evidence for Luzzi
+  Riveduta (1927), Diodati (1649), and KJV digital distribution in every
+  target territory before adding them. No commentary source is approved.
+- [x] Define a canonical 66-book/39-OT/27-NT manifest with chapter totals,
+  stable book/chapter/verse identifiers, translation metadata, and a
   cross-reference schema.
-- [ ] Implement a deterministic importer with source pinning, checksum checks,
-  validation report, duplicate/missing/extra detection, and fail-closed output.
-- [ ] Import approved complete texts and offline study/reference content only
-  after source approval. No copyrighted text may be invented or copied from an
-  unverified source.
-- [ ] Verify every translation: exactly 66 expected books in canonical order,
-  correct chapter totals, at least one valid verse per chapter, unique verse
-  keys, valid verse numbering, and resolvable references.
-- [ ] Test malformed, incomplete, duplicate, reordered, wrong-checksum, and
+- [x] Implement a deterministic importer with source pinning, checksum checks,
+  an import report, duplicate/missing/extra detection, and fail-closed output.
+- [x] Import the approved complete WEB text; no unapproved Italian text or
+  unsupported commentary/reference content is substituted or bundled.
+- [x] Verify the imported WEB: exactly 66 books in canonical order, 1,189
+  chapters, valid verse numbering, nonempty chapter content, and source-noted
+  textual omissions. No cross-reference dataset is bundled.
+- [x] Test malformed, incomplete, duplicate, reordered, wrong-checksum, and
   unlicensed-source rejection paths.
 
-**Acceptance:** reproducible import report proves each approved translation is
-complete against its manifest; no missing or duplicate books/chapters/verses;
-every bundled item has a recorded licence/attribution. If source evidence is
-missing, the content is explicitly blocked, not replaced by sample/placeholder
-text.
+**Acceptance:** each bundled translation has a reproducible report and is
+complete against the canonical manifest; source-noted omitted verses are
+preserved as explicit notes, never replaced with invented verse text. Every
+bundled item has recorded rights/attribution. Missing source evidence blocks
+that item rather than replacing it with sample or placeholder text.
+
+### Phase 2 progress and verification
+
+- The pinned WEB archive hash was independently re-fetched and matched:
+  `a78b49d0faf717d128ff95ed89c237722197eaf70ba4f0c169d708795a43964d`.
+  Import output: 66 books, 1,189 chapters, 31,098 verses, and five
+  source-noted omitted verse markers (Luke 17:36; Acts 8:37, 15:34, 24:7;
+  Romans 16:25); the archive and per-source permissions are documented in
+  `tools/bible/CONTENT_SOURCES.md` and `tools/bible/sources.lock.json`.
+- **Phase 2 remains open.** WEB has an explicit eBible.org public-domain
+  dedication recorded, but the exact Diodati 1649 and Riveduta/Luzzi 1927
+  machine-readable sources lack sufficient rights/provenance evidence, and
+  KJV UK digital distribution remains unresolved. Those editions remain
+  excluded pending approval. No Phase 3 work has started.
 
 ## Phase 3 — SQLite source of truth and lossless migrations
 

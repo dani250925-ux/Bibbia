@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "translations": [
+    {
+      "id": "engwebp",
+      "name": "World English Bible",
+      "languageCode": "en",
+      "position": 1,
+      "status": "approved",
+      "approvalBasis": "The source copyright statement explicitly dedicates this translation to the public domain and permits copying and redistribution. This records the source's grant, not independent legal advice for every jurisdiction.",
+      "sourceUrl": "https://ebible.org/Scriptures/engwebp_usfm.zip",
+      "sourcePageUrl": "https://ebible.org/find/details.php?id=engwebp",
+      "version": "2020 stable text edition; mutable upstream URL pinned to the exact retrieved archive bytes by SHA-256",
+      "archiveBytes": 2908573,
+      "archiveSha256": "a78b49d0faf717d128ff95ed89c237722197eaf70ba4f0c169d708795a43964d",
+      "expectedBookCount": 66,
+      "expectedChapterCount": 1189,
+      "expectedVerseCount": 31098,
+      "expectedOmittedVerseCount": 5,
+      "licenseName": "World English Bible public-domain dedication",
+      "licenseText": "The World English Bible is in the Public Domain. That means that it is not copyrighted. However, \"World English Bible\" is a Trademark of eBible.org.\n\nYou may copy, publish, proclaim, distribute, redistribute, sell, give away, quote, memorize, read publicly, broadcast, transmit, share, back up, post on the Internet, print, reproduce, preach, teach from, and use the World English Bible as much as you want, and others may also do so. All we ask is that if you CHANGE the actual text of the World English Bible in any way, you not call the result the World English Bible any more. This is to avoid confusion, not to limit your freedom. The Holy Bible is God's Word. It belongs to God. He gave it to us freely, and we who have worked on this translation freely give it to you by dedicating it to the Public Domain.",
+      "licenseUrl": "https://ebible.org/eng-web/copyright.htm",
+      "rightsHolder": "The notice does not name an exclusive rights holder; it states that the World English Bible contributors dedicate the text to the public domain.",
+      "attribution": "World English Bible (2020 stable text); source USFM archive from eBible.org. Attribution is not stated as a condition of the public-domain dedication.",
+      "territories": [
+        "The source declares the text public domain without a territory limitation; applicable mandatory local law and store-territory review still apply."
+      ],
+      "modificationPermission": "The source permits use and redistribution; if the actual wording is changed, the modified text must not be called the World English Bible. This importer removes USFM formatting and non-verse footnote/cross-reference markup without intentionally rewriting verse wording.",
+      "bundlingPermission": "The source expressly permits copying, publishing, distributing, redistributing, and reproducing the World English Bible.",
+      "fileFormat": "USFM archive",
+      "archiveContentsNote": "The pinned archive contains 66 canonical scripture book files plus front-matter (FRT) and glossary (GLO) files; only the 66 scripture books are bundled."
+    }
+  ]
+}

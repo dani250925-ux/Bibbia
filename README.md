@@ -5,9 +5,11 @@ plans, audio playback, and an AI assistant. It targets Android and iOS, uses
 Material 3, Riverpod, GoRouter, Firebase, and a feature-oriented Clean
 Architecture layout.
 
-> Firebase projects, Bible text/audio, and the trusted AI processing backend are
-> deliberately not bundled. Configure those services with your own credentials
-> and appropriately licensed content before release.
+> A public-domain WEB text asset and its provenance catalog are bundled
+> locally; wiring the reader to this asset is scheduled for Phase 3. Firebase
+> projects, audio, commentaries, cross-reference datasets, and the trusted AI
+> processing backend are not bundled. Configure cloud services with your own
+> credentials and obtain source approval before adding content.
 
 ## Requirements
 
@@ -48,6 +50,29 @@ flutter run
 flutter analyze
 flutter test
 ```
+
+## Bible source import
+
+The app bundle includes the 66-book World English Bible source snapshot at
+`assets/bible/engwebp.json.gz`. Its exact source URL, snapshot checksum,
+public-domain notice, attribution, and transformation notes are in
+[`tools/bible/sources.lock.json`](tools/bible/sources.lock.json) and
+[`tools/bible/CONTENT_SOURCES.md`](tools/bible/CONTENT_SOURCES.md).
+
+To reproduce the asset, run from `tools/bible`:
+
+```powershell
+npm ci
+npm test
+npm run build-assets
+```
+
+The importer downloads only a source explicitly approved in the lock, checks
+the archive size and SHA-256, validates all canonical books and chapters, and
+swaps generated assets only after the entire import passes. The source URL is
+mutable, so the pinned archive hash must match exactly. The client repository
+has not yet been switched to read this bundled asset; that is tracked in Phase
+3. Importing requires network access, but reading the bundled text does not.
 
 ## Firebase setup
 
@@ -96,10 +121,12 @@ currently configure web only, so native Firebase setup remains required.
   availability and applicable law. Bible editions and reference resources are
   not assumed legal in every territory; Phase 2 must document distribution
   rights before bundling each source.
-- Luzzi Riveduta (1927), Diodati (1649), WEB, and KJV are candidate editions
-  requested for review, not a declaration that all four are cleared for
-  redistribution. The same source-by-source review applies to Protestant
-  commentaries and cross-reference datasets. No unapproved text is bundled.
+- The WEB 2020 stable text is bundled under the public-domain dedication
+  documented by eBible.org. Luzzi Riveduta (1927), Diodati 1649, and KJV remain
+  blocked: the exact Italian source editions/provenance are not cleared, and
+  the KJV UK digital-use status is unresolved. See
+  [`tools/bible/CONTENT_SOURCES.md`](tools/bible/CONTENT_SOURCES.md). No
+  commentary, cross-reference dataset, font file, or media is bundled.
 - Firebase is optional cloud account/sync infrastructure, never the source of
   truth for core offline reading. No paid AI or search API is part of the
   product. Firebase free-tier quotas are not a lifetime zero-cost guarantee;
@@ -120,8 +147,11 @@ meet the offline product requirement.
 
 ## Firestore content contract
 
-Bible content is read from public, read-only collections. Import content you
-have permission to distribute; no Bible translation is bundled here.
+The checked-in read-only Firestore schema below is the existing cloud content
+contract; it is not the source of truth for Phase 3 offline data. The bundled
+WEB snapshot is the only approved Bible text at this phase. Do not populate
+Firestore with any other edition unless its redistribution rights are recorded
+and approved.
 
 ```text
 bible_translations/{translationId}
