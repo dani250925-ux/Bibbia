@@ -1,8 +1,8 @@
 import 'dart:convert';
-import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:flutter/services.dart';
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common/sqlite_api.dart';
 
 import 'app_database.dart';
 
@@ -35,7 +35,7 @@ class BundledBibleImporter {
     final assetName = _string(metadata['asset'], 'translation asset');
     final compressed = (await _bundle.load(assetName)).buffer.asUint8List();
     final source = _asMap(
-      jsonDecode(utf8.decode(GZipCodec().decode(compressed))),
+      jsonDecode(utf8.decode(const GZipDecoder().decodeBytes(compressed))),
       'translation asset',
     );
     final books =

@@ -37,7 +37,6 @@ class FirebaseUserDataRepository implements UserDataRepository {
         'bookName': verse.bookName,
         'chapter': verse.chapter,
         'number': verse.number,
-        'text': verse.text,
         'reference': verse.reference,
         'savedAt': FieldValue.serverTimestamp(),
       });
@@ -82,7 +81,6 @@ class FirebaseUserDataRepository implements UserDataRepository {
       'verseId': verse.id,
       'translationId': verse.translationId,
       'reference': verse.reference,
-      'text': verse.text,
       'note': note.trim(),
       'updatedAt': FieldValue.serverTimestamp(),
     });
@@ -103,7 +101,6 @@ class FirebaseUserDataRepository implements UserDataRepository {
         'verseId': verse.id,
         'translationId': verse.translationId,
         'reference': verse.reference,
-        'text': verse.text,
         'createdAt': FieldValue.serverTimestamp(),
       });
     }

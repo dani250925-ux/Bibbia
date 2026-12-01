@@ -1,13 +1,16 @@
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common/sqlite_api.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/sync/local_sync_outbox.dart';
 import '../domain/reading_plan.dart';
 import '../domain/reading_plan_repository.dart';
 
 class LocalReadingPlanRepository implements ReadingPlanRepository {
-  LocalReadingPlanRepository(this._database);
+  LocalReadingPlanRepository(this._database)
+      : _outbox = const LocalSyncOutbox();
 
   final AppDatabase _database;
+  final LocalSyncOutbox _outbox;
 
   @override
   Stream<List<ReadingPlan>> watchPlans() => _database.watch(() async {
@@ -31,6 +34,7 @@ class LocalReadingPlanRepository implements ReadingPlanRepository {
   @override
   Future<void> startPlan(String planId) async {
     await _database.transaction((transaction) async {
+      final ownerId = await _activeOwner(transaction);
       final plans = await transaction.query(
         'reading_plans',
         columns: ['id'],
@@ -41,14 +45,24 @@ class LocalReadingPlanRepository implements ReadingPlanRepository {
       if (plans.isEmpty) {
         throw StateError('Reading plan "$planId" is not installed locally.');
       }
+      final startedAt = DateTime.now().toUtc().toIso8601String();
       await transaction.insert(
-        'reading_plan_sessions',
+        'account_plan_sessions',
         {
-          'id': 1,
+          'owner_id': ownerId,
           'plan_id': planId,
-          'started_at': DateTime.now().toUtc().toIso8601String(),
+          'started_at': startedAt,
         },
         conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await _outbox.enqueue(
+        transaction,
+        ownerId: ownerId,
+        entityType: 'plan_session',
+        entityId: 'active',
+        operationType: 'upsert',
+        payload: {'planId': planId, 'startedAt': startedAt},
+        revision: startedAt,
       );
     });
   }
@@ -56,10 +70,11 @@ class LocalReadingPlanRepository implements ReadingPlanRepository {
   @override
   Future<void> completeDay(String planId, int day) async {
     await _database.transaction((transaction) async {
+      final ownerId = await _activeOwner(transaction);
       final session = await transaction.query(
-        'reading_plan_sessions',
-        where: 'id = 1 AND plan_id = ?',
-        whereArgs: [planId],
+        'account_plan_sessions',
+        where: 'owner_id = ? AND plan_id = ?',
+        whereArgs: [ownerId, planId],
         limit: 1,
       );
       if (session.isEmpty) {
@@ -77,10 +92,10 @@ class LocalReadingPlanRepository implements ReadingPlanRepository {
         throw RangeError.range(day, 1, dayCount, 'day');
       }
       final completed = await transaction.query(
-        'reading_plan_progress',
+        'account_plan_progress',
         columns: ['day'],
-        where: 'plan_id = ?',
-        whereArgs: [planId],
+        where: 'owner_id = ? AND plan_id = ?',
+        whereArgs: [ownerId, planId],
         orderBy: 'day',
       );
       final completedDays =
@@ -90,11 +105,26 @@ class LocalReadingPlanRepository implements ReadingPlanRepository {
       if (day != nextDay) {
         throw StateError('Complete reading plan day $nextDay before day $day.');
       }
-      await transaction.insert('reading_plan_progress', {
+      final completedAt = DateTime.now().toUtc().toIso8601String();
+      await transaction.insert('account_plan_progress', {
+        'owner_id': ownerId,
         'plan_id': planId,
         'day': day,
-        'completed_at': DateTime.now().toUtc().toIso8601String(),
+        'completed_at': completedAt,
       });
+      await _outbox.enqueue(
+        transaction,
+        ownerId: ownerId,
+        entityType: 'plan_completion',
+        entityId: '$planId:$day',
+        operationType: 'upsert',
+        payload: {
+          'planId': planId,
+          'day': day,
+          'completedAt': completedAt,
+        },
+        revision: completedAt,
+      );
     });
   }
 
@@ -104,18 +134,19 @@ class LocalReadingPlanRepository implements ReadingPlanRepository {
 
   Future<Map<String, Object?>?> _loadActivePlan() async {
     final rows = await _database.raw.query(
-      'reading_plan_sessions',
-      where: 'id = 1',
+      'account_plan_sessions',
+      where: 'owner_id = ?',
+      whereArgs: [await _activeOwnerFromDatabase()],
       limit: 1,
     );
     if (rows.isEmpty) return null;
     final session = rows.single;
     final planId = session['plan_id']! as String;
     final progress = await _database.raw.query(
-      'reading_plan_progress',
+      'account_plan_progress',
       columns: ['day'],
-      where: 'plan_id = ?',
-      whereArgs: [planId],
+      where: 'owner_id = ? AND plan_id = ?',
+      whereArgs: [session['owner_id'], planId],
       orderBy: 'day',
     );
     return {
@@ -125,5 +156,51 @@ class LocalReadingPlanRepository implements ReadingPlanRepository {
           .map((row) => (row['day']! as num).toInt())
           .toList(growable: false),
     };
+  }
+
+  Future<String> _activeOwner(Transaction transaction) async {
+    final rows = await transaction.query(
+      'app_state',
+      columns: ['value'],
+      where: 'key = ?',
+      whereArgs: ['active_owner_id'],
+      limit: 1,
+    );
+    if (rows.isEmpty) throw StateError('No active local identity is set.');
+    final ownerId = rows.single['value']! as String;
+    final accounts = await transaction.query(
+      'local_accounts',
+      columns: ['deletion_state'],
+      where: 'id = ?',
+      whereArgs: [ownerId],
+      limit: 1,
+    );
+    if (accounts.isEmpty || accounts.single['deletion_state'] != 'active') {
+      throw StateError('The selected local identity is not active.');
+    }
+    return ownerId;
+  }
+
+  Future<String> _activeOwnerFromDatabase() async {
+    final rows = await _database.raw.query(
+      'app_state',
+      columns: ['value'],
+      where: 'key = ?',
+      whereArgs: ['active_owner_id'],
+      limit: 1,
+    );
+    if (rows.isEmpty) throw StateError('No active local identity is set.');
+    final ownerId = rows.single['value']! as String;
+    final accounts = await _database.raw.query(
+      'local_accounts',
+      columns: ['deletion_state'],
+      where: 'id = ?',
+      whereArgs: [ownerId],
+      limit: 1,
+    );
+    if (accounts.isEmpty || accounts.single['deletion_state'] != 'active') {
+      throw StateError('The selected local identity is not active.');
+    }
+    return ownerId;
   }
 }

@@ -8,6 +8,78 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 void main() {
   setUpAll(sqfliteFfiInit);
 
+  test('upgrades v2 private records and outbox into local account namespace',
+      () async {
+    final directory =
+        await Directory.systemTemp.createTemp('bible-ai-v2-upgrade-');
+    final databasePath = path.join(directory.path, 'v2.sqlite3');
+    addTearDown(() => directory.delete(recursive: true));
+
+    final versionTwo = await AppDatabase.open(
+      databasePath: databasePath,
+      factory: databaseFactoryFfi,
+      version: 2,
+    );
+    await versionTwo.raw.insert('notes', {
+      'id': 'engwebp:john:3:16',
+      'verse_id': 'engwebp:john:3:16',
+      'translation_id': 'engwebp',
+      'book_id': 'john',
+      'book_name': 'John',
+      'chapter': 3,
+      'verse_number': 16,
+      'text': 'Bible text remains local',
+      'reference': 'John 3:16',
+      'note': 'Preserve this private note',
+      'updated_at': '2026-01-02T00:00:00.000Z',
+    });
+    await versionTwo.raw.insert('user_preferences', {
+      'key': 'locale',
+      'value': 'it',
+      'updated_at': '2026-01-02T00:00:00.000Z',
+    });
+    await versionTwo.raw.insert('sync_outbox', {
+      'operation_id': 'stable-existing-op',
+      'owner_id': 'local',
+      'entity_type': 'note',
+      'entity_id': 'engwebp:john:3:16',
+      'operation_type': 'upsert',
+      'payload': '{"note":"queued"}',
+      'created_at': '2026-01-02T00:00:00.000Z',
+      'attempt_count': 2,
+      'next_attempt_at': '2026-01-02T00:00:02.000Z',
+      'last_error': 'TransientFailure',
+    });
+    await versionTwo.close();
+
+    final upgraded = await AppDatabase.open(
+      databasePath: databasePath,
+      factory: databaseFactoryFfi,
+    );
+    addTearDown(upgraded.close);
+    final note = (await upgraded.raw.query('notes')).single;
+    expect(note['owner_id'], 'local');
+    expect(note['note'], 'Preserve this private note');
+    expect(note['text'], 'Bible text remains local');
+    final preference = (await upgraded.raw.query('account_preferences')).single;
+    expect(preference['owner_id'], 'local');
+    expect(preference['value'], 'it');
+    final outbox = (await upgraded.raw.query('sync_outbox')).single;
+    expect(outbox['operation_id'], 'stable-existing-op');
+    expect(outbox['status'], 'pending');
+    expect(outbox['attempt_count'], 2);
+    expect(await upgraded.raw.query('local_accounts'), hasLength(1));
+    expect(
+      (await upgraded.raw.query(
+        'app_state',
+        where: 'key = ?',
+        whereArgs: ['active_owner_id'],
+      ))
+          .single['value'],
+      'local',
+    );
+  });
+
   test('migrates schema v1 without losing data and rolls back a failed step',
       () async {
     final directory =

@@ -58,6 +58,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signIn => 'Sign in';
 
   @override
+  String get linkLocalData =>
+      'Link this device\'s local data to this account (no merging)';
+
+  @override
+  String get cloudAccountUnavailable =>
+      'Cloud accounts are unavailable. Local features still work on this device.';
+
+  @override
+  String get exportData => 'Export my data';
+
+  @override
+  String get exportCopied => 'Your private export was copied to the clipboard.';
+
+  @override
+  String get deleteData => 'Delete my data';
+
+  @override
+  String get deleteDataConfirm =>
+      'This immediately deletes this device\'s private data. Cloud deletion, if linked, stays pending until the server confirms it.';
+
+  @override
+  String get localDataDeleted => 'Local private data was deleted.';
+
+  @override
+  String get cloudDeletionPending =>
+      'Local data is deleted; cloud deletion is still pending server confirmation.';
+
+  @override
+  String get cloudDeletionConfirmed =>
+      'The server confirmed cloud account deletion.';
+
+  @override
+  String get cloudSync => 'Cloud sync';
+
+  @override
+  String get cloudSyncLocalOnly =>
+      'Local-only. Cloud is optional; your data stays on this device.';
+
+  @override
+  String syncSummary(int count, int conflicts) {
+    return '$count pending · $conflicts conflicts need a choice';
+  }
+
+  @override
+  String get syncFailed => 'The last sync attempt needs a retry.';
+
+  @override
+  String get retrySync => 'Retry sync';
+
+  @override
+  String get keepLocalVersion => 'Keep this device\'s version';
+
+  @override
+  String get useCloudVersion => 'Use cloud version';
+
+  @override
+  String get resolveSyncConflict => 'Choose which version to keep';
+
+  @override
   String get email => 'Email';
 
   @override

@@ -6,6 +6,8 @@
 .pub/
 build/
 coverage/
+node_modules/
+firestore-debug.log
 android/local.properties
 ios/Flutter/Generated.xcconfig
 ios/Flutter/flutter_export_environment.sh

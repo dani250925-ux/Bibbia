@@ -62,6 +62,8 @@ void main() {
     });
 
     final repository = LocalBibleRepository(database);
+    final webFallbackRepository =
+        LocalBibleRepository(database, useFts4: false);
 
     expect(
       (await repository.search('test', 'CAFE')).map((verse) => verse.id),
@@ -73,5 +75,19 @@ void main() {
     );
     expect(await repository.search('test', 'river blue'), isEmpty);
     expect(await repository.search('test', '  -- '), isEmpty);
+    expect(
+      (await webFallbackRepository.search('test', 'BLUE'))
+          .map((verse) => verse.id),
+      ['test:genesis:1:1', 'test:genesis:1:2'],
+    );
+    expect(
+      (await webFallbackRepository.search('test', 'blue river'))
+          .map((verse) => verse.id),
+      ['test:genesis:1:1', 'test:genesis:1:2'],
+    );
+    expect(
+      await webFallbackRepository.search('test', 'river blue'),
+      isEmpty,
+    );
   });
 }

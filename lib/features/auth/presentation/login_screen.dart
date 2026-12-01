@@ -18,6 +18,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _isCreatingAccount = false;
+  bool _linkLocalData = false;
   bool _isBusy = false;
   String? _errorMessage;
 
@@ -50,6 +51,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final firebaseError = ref.watch(firebaseInitializationErrorProvider);
+    final firebaseAvailable = ref.watch(firebaseAvailableProvider);
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(
@@ -82,6 +84,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         textAlign: TextAlign.center,
                       ),
                     ],
+                    if (!firebaseAvailable) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.cloudAccountUnavailable,
+                        style: TextStyle(color: theme.colorScheme.error),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                     const SizedBox(height: 32),
                     TextFormField(
                       controller: _email,
@@ -102,6 +112,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       validator: (value) =>
                           value == null || value.length < 6 ? l10n.error : null,
                     ),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: _linkLocalData,
+                      onChanged: _isBusy || !firebaseAvailable
+                          ? null
+                          : (value) =>
+                              setState(() => _linkLocalData = value ?? false),
+                      title: Text(l10n.linkLocalData),
+                      controlAffinity: ListTileControlAffinity.leading,
+                    ),
                     if (_errorMessage case final message?) ...[
                       const SizedBox(height: 12),
                       Text(message,
@@ -109,7 +129,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ],
                     const SizedBox(height: 20),
                     FilledButton(
-                      onPressed: _isBusy
+                      onPressed: _isBusy || !firebaseAvailable
                           ? null
                           : () {
                               if (!_formKey.currentState!.validate()) return;
@@ -117,7 +137,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 final repository =
                                     ref.read(authRepositoryProvider);
                                 if (_isCreatingAccount) {
-                                  await repository.createAccount(
+                                  if (_linkLocalData) {
+                                    await repository.createAccountAndLinkLocal(
+                                      _email.text,
+                                      _password.text,
+                                    );
+                                  } else {
+                                    await repository.createAccount(
+                                      _email.text,
+                                      _password.text,
+                                    );
+                                  }
+                                } else if (_linkLocalData) {
+                                  await repository.signInWithEmailAndLinkLocal(
                                     _email.text,
                                     _password.text,
                                   );
@@ -140,7 +172,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               : l10n.signIn),
                     ),
                     TextButton(
-                      onPressed: _isBusy
+                      onPressed: _isBusy || !firebaseAvailable
                           ? null
                           : () => setState(
                                 () => _isCreatingAccount = !_isCreatingAccount,
@@ -151,24 +183,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     const SizedBox(height: 10),
                     OutlinedButton.icon(
-                      onPressed: _isBusy
+                      onPressed: _isBusy || !firebaseAvailable
                           ? null
                           : () => _run(() async {
-                                await ref
-                                    .read(authRepositoryProvider)
-                                    .signInWithGoogle();
+                                final repository =
+                                    ref.read(authRepositoryProvider);
+                                if (_linkLocalData) {
+                                  await repository
+                                      .signInWithGoogleAndLinkLocal();
+                                } else {
+                                  await repository.signInWithGoogle();
+                                }
                               }),
                       icon: const Icon(Icons.g_mobiledata, size: 28),
                       label: Text(l10n.signInWithGoogle),
                     ),
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
-                      onPressed: _isBusy
+                      onPressed: _isBusy || !firebaseAvailable
                           ? null
                           : () => _run(() async {
-                                await ref
-                                    .read(authRepositoryProvider)
-                                    .signInWithApple();
+                                final repository =
+                                    ref.read(authRepositoryProvider);
+                                if (_linkLocalData) {
+                                  await repository
+                                      .signInWithAppleAndLinkLocal();
+                                } else {
+                                  await repository.signInWithApple();
+                                }
                               }),
                       icon: const Icon(Icons.phone_iphone),
                       label: Text(l10n.signInWithApple),

@@ -1,8 +1,8 @@
-import 'dart:io';
-
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:path_provider/path_provider.dart';
+
+import 'audio_download_stub.dart' if (dart.library.io) 'audio_download_io.dart'
+    as download;
 
 class AudioBibleService {
   AudioBibleService(this._storage, this._player);
@@ -25,11 +25,7 @@ class AudioBibleService {
   Future<void> setSpeed(double speed) => _player.setSpeed(speed);
 
   Future<String> downloadForOffline(String url, String fileName) async {
-    final directory = await getApplicationDocumentsDirectory();
-    final file = File('${directory.path}${Platform.pathSeparator}$fileName');
-    final reference = _storage.refFromURL(url);
-    await reference.writeToFile(file);
-    return file.path;
+    return download.downloadAudioFile(_storage.refFromURL(url), fileName);
   }
 
   Future<void> dispose() => _player.dispose();

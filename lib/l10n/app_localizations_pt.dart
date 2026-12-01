@@ -60,6 +60,67 @@ class AppLocalizationsPt extends AppLocalizations {
   String get signIn => 'Entrar';
 
   @override
+  String get linkLocalData =>
+      'Vincular os dados locais deste dispositivo a esta conta (sem mesclá-los)';
+
+  @override
+  String get cloudAccountUnavailable =>
+      'As contas na nuvem estão indisponíveis. Os recursos locais continuam funcionando neste dispositivo.';
+
+  @override
+  String get exportData => 'Exportar meus dados';
+
+  @override
+  String get exportCopied =>
+      'A exportação privada foi copiada para a área de transferência.';
+
+  @override
+  String get deleteData => 'Excluir meus dados';
+
+  @override
+  String get deleteDataConfirm =>
+      'Os dados privados deste dispositivo serão excluídos imediatamente. Se houver vínculo, a exclusão na nuvem ficará pendente até confirmação do servidor.';
+
+  @override
+  String get localDataDeleted => 'Os dados privados locais foram excluídos.';
+
+  @override
+  String get cloudDeletionPending =>
+      'Os dados locais foram excluídos; a exclusão na nuvem aguarda confirmação do servidor.';
+
+  @override
+  String get cloudDeletionConfirmed =>
+      'O servidor confirmou a exclusão da conta na nuvem.';
+
+  @override
+  String get cloudSync => 'Sincronização na nuvem';
+
+  @override
+  String get cloudSyncLocalOnly =>
+      'Somente local. A nuvem é opcional; seus dados ficam neste dispositivo.';
+
+  @override
+  String syncSummary(int count, int conflicts) {
+    return '$count pendentes · $conflicts conflitos precisam de escolha';
+  }
+
+  @override
+  String get syncFailed =>
+      'A última tentativa de sincronização precisa ser repetida.';
+
+  @override
+  String get retrySync => 'Tentar sincronizar novamente';
+
+  @override
+  String get keepLocalVersion => 'Manter a versão deste dispositivo';
+
+  @override
+  String get useCloudVersion => 'Usar a versão da nuvem';
+
+  @override
+  String get resolveSyncConflict => 'Escolha qual versão manter';
+
+  @override
   String get email => 'E-mail';
 
   @override

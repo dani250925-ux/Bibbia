@@ -10,6 +10,201 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    // Custom claims are signed by Firebase's trusted authentication service.
+    // A profile field or client-supplied document cannot grant this role.
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.admin == true
+        && request.auth.token.adminVersion is int
+        && get(/databases/$(database)/documents/admin_claim_versions/$(request.auth.uid))
+          .data.version == request.auth.token.adminVersion;
+    }
+
+    function validUserProfile() {
+      return request.resource.data.keys().hasOnly([
+          'displayName', 'preferences', 'updatedAt'
+        ])
+        && (!('displayName' in request.resource.data)
+          || (request.resource.data.displayName is string
+            && request.resource.data.displayName.size() <= 120))
+        && (!('preferences' in request.resource.data)
+          || request.resource.data.preferences is map)
+        && (!('updatedAt' in request.resource.data)
+          || request.resource.data.updatedAt is string);
+    }
+
+    function validPrivateEnvelope(uid) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'ownerId', 'entityType', 'entityId', 'lastOperationId',
+          'updatedAt', 'deleted', 'payload'
+        ])
+        && data.keys().hasAll([
+          'ownerId', 'entityType', 'entityId', 'lastOperationId',
+          'updatedAt', 'deleted', 'payload'
+        ])
+        && data.ownerId == uid
+        && data.entityType is string
+        && data.entityType in [
+          'bookmark', 'highlight', 'note', 'plan_session',
+          'plan_completion', 'reading_position', 'reading_history',
+          'prayer', 'prayer_answer', 'preference'
+        ]
+        && data.entityId is string
+        && data.entityId.size() > 0
+        && data.entityId.size() <= 256
+        && data.lastOperationId is string
+        && data.lastOperationId.size() > 0
+        && data.lastOperationId.size() <= 2048
+        && data.updatedAt is string
+        && data.updatedAt.size() <= 40
+        && data.deleted is bool
+        && data.payload is map
+        && validPrivatePayload(data.entityType, data.payload, data.deleted);
+    }
+
+    function validPrivatePayload(entityType, payload, deleted) {
+      return deleted
+        ? payload.keys().hasOnly(['verseId', 'deletedAt'])
+          && payload.keys().hasAll(['deletedAt'])
+          && payload.deletedAt is string
+          && (!('verseId' in payload) || payload.verseId is string)
+        : entityType == 'note'
+          ? payload.keys().hasOnly([
+              'verseId', 'translationId', 'bookId', 'bookName',
+              'chapter', 'number', 'reference', 'note', 'updatedAt'
+            ])
+            && payload.keys().hasAll(['verseId', 'note', 'updatedAt'])
+            && payload.verseId is string
+            && payload.note is string
+            && payload.note.size() <= 10000
+            && payload.updatedAt is string
+        : entityType == 'bookmark'
+          ? payload.keys().hasOnly([
+              'verseId', 'translationId', 'bookId', 'bookName',
+              'chapter', 'number', 'reference', 'createdAt'
+            ])
+            && payload.keys().hasAll(['verseId', 'createdAt'])
+            && payload.verseId is string
+            && payload.createdAt is string
+        : entityType == 'highlight'
+          ? payload.keys().hasOnly([
+              'verseId', 'translationId', 'bookId', 'bookName',
+              'chapter', 'number', 'reference', 'color', 'createdAt'
+            ])
+            && payload.keys().hasAll(['verseId', 'createdAt'])
+            && payload.verseId is string
+            && (!('color' in payload)
+              || (payload.color is string && payload.color.size() <= 32))
+        : entityType == 'plan_session'
+          ? payload.keys().hasOnly(['planId', 'startedAt'])
+            && payload.keys().hasAll(['planId', 'startedAt'])
+            && payload.planId is string
+            && payload.startedAt is string
+        : entityType == 'plan_completion'
+          ? payload.keys().hasOnly(['planId', 'day', 'completedAt'])
+            && payload.keys().hasAll(['planId', 'day', 'completedAt'])
+            && payload.planId is string
+            && payload.day is int
+            && payload.day > 0
+            && payload.completedAt is string
+        : entityType == 'reading_position'
+          ? payload.keys().hasOnly([
+              'translationId', 'bookId', 'chapter', 'updatedAt'
+            ])
+            && payload.keys().hasAll([
+              'translationId', 'bookId', 'chapter', 'updatedAt'
+            ])
+            && payload.translationId is string
+            && payload.bookId is string
+            && payload.chapter is int
+            && payload.chapter > 0
+            && payload.updatedAt is string
+        : entityType == 'reading_history'
+          ? payload.keys().hasOnly([
+              'readDate', 'translationId', 'bookId', 'chapter', 'readAt'
+            ])
+            && payload.keys().hasAll([
+              'readDate', 'translationId', 'bookId', 'chapter', 'readAt'
+            ])
+            && payload.readDate is string
+            && payload.translationId is string
+            && payload.bookId is string
+            && payload.chapter is int
+            && payload.chapter > 0
+            && payload.readAt is string
+        : entityType == 'prayer'
+          ? payload.keys().hasOnly([
+              'title', 'content', 'status', 'createdAt', 'updatedAt'
+            ])
+            && payload.keys().hasAll([
+              'title', 'content', 'status', 'updatedAt'
+            ])
+            && payload.title is string
+            && payload.title.size() <= 160
+            && payload.content is string
+            && payload.content.size() <= 10000
+            && payload.status in ['active', 'answered', 'archived']
+            && payload.updatedAt is string
+        : entityType == 'prayer_answer'
+          ? payload.keys().hasOnly(['prayerId', 'note', 'answeredAt'])
+            && payload.keys().hasAll(['prayerId', 'note', 'answeredAt'])
+            && payload.prayerId is string
+            && payload.note is string
+            && payload.note.size() <= 5000
+            && payload.answeredAt is string
+        : entityType == 'preference'
+          ? payload.keys().hasOnly(['key', 'value', 'updatedAt'])
+            && payload.keys().hasAll(['key', 'value', 'updatedAt'])
+            && payload.key is string
+            && payload.key.size() <= 128
+            && payload.value is string
+            && payload.value.size() <= 1000
+            && payload.updatedAt is string
+        : false;
+    }
+
+    function validSavedVerse() {
+      return request.resource.data.keys().hasOnly([
+          'verseId', 'translationId', 'bookId', 'bookName',
+          'chapter', 'number', 'reference', 'savedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'verseId', 'translationId', 'chapter', 'number',
+          'reference', 'savedAt'
+        ])
+        && request.resource.data.verseId is string
+        && request.resource.data.chapter is int
+        && request.resource.data.chapter > 0
+        && request.resource.data.number is int
+        && request.resource.data.number > 0;
+    }
+
+    function validHighlight() {
+      return request.resource.data.keys().hasOnly([
+          'verseId', 'translationId', 'reference', 'color', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'verseId', 'translationId', 'reference', 'createdAt'
+        ])
+        && request.resource.data.verseId is string
+        && request.resource.data.reference is string;
+    }
+
+    function validNote() {
+      return request.resource.data.keys().hasOnly([
+          'verseId', 'translationId', 'reference', 'note', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'verseId', 'translationId', 'reference', 'note', 'updatedAt'
+        ])
+        && request.resource.data.verseId is string
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 10000
+        && request.resource.data.reference is string;
+    }
+
+    // Scripture is public and immutable from every client, including admins.
     match /bible_translations/{translationId} {
       allow read: if true;
       allow write: if false;
@@ -27,32 +222,93 @@ service cloud.firestore {
 
     match /daily_content/{contentId} {
       allow read: if true;
-      allow write: if false;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'title', 'body', 'reference', 'publishedAt', 'updatedAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 160
+        && request.resource.data.body is string
+        && request.resource.data.body.size() <= 10000
+        && request.resource.data.reference is string;
+      allow delete: if isAdmin();
     }
 
     match /reading_plans/{planId} {
       allow read: if true;
-      allow write: if false;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'title', 'description', 'durationDays', 'dayCount', 'readings'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 160
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 5000
+        && request.resource.data.durationDays is int
+        && request.resource.data.dayCount is int
+        && request.resource.data.readings is list;
+      allow delete: if isAdmin();
+    }
+
+    match /admin_content/{documentId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'content', 'updatedAt', 'updatedBy'
+        ])
+        && request.resource.data.content is map
+        && request.resource.data.updatedAt is string
+        && request.resource.data.updatedBy == request.auth.uid;
+    }
+
+    // Updated only by a trusted server when an admin role is granted/revoked.
+    // Rules compare this version to the signed custom claim to reject stale
+    // tokens immediately after the server increments the record.
+    match /admin_claim_versions/{uid} {
+      allow read, write: if false;
     }
 
     match /users/{uid} {
-      allow read, create, update: if isOwner(uid);
-      allow delete: if false;
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validUserProfile();
+      allow delete: if isOwner(uid);
+
+      match /private_records/{recordId} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validPrivateEnvelope(uid);
+        // Owners can remove only their own private document.
+        allow delete: if isOwner(uid);
+      }
 
       match /saved_verses/{verseId} {
-        allow read, write: if isOwner(uid);
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validSavedVerse();
+        allow delete: if isOwner(uid);
       }
 
       match /highlights/{verseId} {
-        allow read, write: if isOwner(uid);
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validHighlight();
+        allow delete: if isOwner(uid);
       }
 
       match /notes/{verseId} {
-        allow read, write: if isOwner(uid);
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validNote();
+        allow delete: if isOwner(uid);
       }
 
       match /reading_progress/{progressId} {
-        allow read, write: if isOwner(uid);
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly([
+            'planId', 'day', 'completedAt'
+          ])
+          && request.resource.data.planId is string
+          && request.resource.data.day is int
+          && request.resource.data.day > 0
+          && request.resource.data.completedAt is string;
+        allow delete: if isOwner(uid);
       }
 
       match /assistant_requests/{requestId} {
@@ -60,13 +316,36 @@ service cloud.firestore {
         allow create: if isOwner(uid)
           && request.resource.data.status == 'pending'
           && request.resource.data.keys().hasOnly([
-            'question',
-            'languageCode',
-            'status',
-            'createdAt'
-          ]);
-        allow update, delete: if false;
+            'question', 'languageCode', 'status', 'createdAt'
+          ])
+          && request.resource.data.question is string
+          && request.resource.data.question.size() <= 4000
+          && request.resource.data.languageCode is string
+          && request.resource.data.createdAt is timestamp;
+        allow update: if false;
+        allow delete: if isOwner(uid);
       }
+
+      match /fcm_tokens/{tokenId} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['token', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['token', 'updatedAt'])
+          && request.resource.data.token is string
+          && request.resource.data.token.size() <= 4096
+          && request.resource.data.token == tokenId
+          && request.resource.data.updatedAt is timestamp;
+        allow delete: if isOwner(uid);
+      }
+
+      match /{document=**} {
+        allow read, write: if false;
+      }
+    }
+
+    // Deny every unlisted document path by default.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

@@ -59,6 +59,67 @@ class AppLocalizationsIt extends AppLocalizations {
   String get signIn => 'Accedi';
 
   @override
+  String get linkLocalData =>
+      'Collega i dati locali di questo dispositivo a questo account (senza unirli)';
+
+  @override
+  String get cloudAccountUnavailable =>
+      'Gli account cloud non sono disponibili. Le funzioni locali restano utilizzabili su questo dispositivo.';
+
+  @override
+  String get exportData => 'Esporta i miei dati';
+
+  @override
+  String get exportCopied =>
+      'L\'esportazione privata è stata copiata negli appunti.';
+
+  @override
+  String get deleteData => 'Elimina i miei dati';
+
+  @override
+  String get deleteDataConfirm =>
+      'I dati privati su questo dispositivo saranno eliminati subito. L\'eliminazione cloud, se collegata, resta in attesa di conferma del server.';
+
+  @override
+  String get localDataDeleted => 'I dati privati locali sono stati eliminati.';
+
+  @override
+  String get cloudDeletionPending =>
+      'I dati locali sono eliminati; l\'eliminazione cloud attende la conferma del server.';
+
+  @override
+  String get cloudDeletionConfirmed =>
+      'Il server ha confermato l\'eliminazione dell\'account cloud.';
+
+  @override
+  String get cloudSync => 'Sincronizzazione cloud';
+
+  @override
+  String get cloudSyncLocalOnly =>
+      'Solo locale. Il cloud è facoltativo; i dati restano su questo dispositivo.';
+
+  @override
+  String syncSummary(int count, int conflicts) {
+    return '$count in attesa · $conflicts conflitti da risolvere';
+  }
+
+  @override
+  String get syncFailed =>
+      'L\'ultimo tentativo di sincronizzazione richiede un nuovo tentativo.';
+
+  @override
+  String get retrySync => 'Riprova sincronizzazione';
+
+  @override
+  String get keepLocalVersion => 'Mantieni la versione su questo dispositivo';
+
+  @override
+  String get useCloudVersion => 'Usa la versione cloud';
+
+  @override
+  String get resolveSyncConflict => 'Scegli quale versione mantenere';
+
+  @override
   String get email => 'Email';
 
   @override

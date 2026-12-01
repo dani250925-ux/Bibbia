@@ -68,6 +68,10 @@ void main() {
     await userData.toggleSavedVerse(verse);
     await userData.toggleHighlight(verse);
     await userData.saveNote(verse, 'A private offline note.');
+    await expectLater(
+      userData.saveNote(verse, 'x' * 10001),
+      throwsArgumentError,
+    );
     await userData.saveReadingPosition(
       verse.bookId,
       verse.chapter,

@@ -204,6 +204,108 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get signIn;
 
+  /// No description provided for @linkLocalData.
+  ///
+  /// In en, this message translates to:
+  /// **'Link this device\'s local data to this account (no merging)'**
+  String get linkLocalData;
+
+  /// No description provided for @cloudAccountUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud accounts are unavailable. Local features still work on this device.'**
+  String get cloudAccountUnavailable;
+
+  /// No description provided for @exportData.
+  ///
+  /// In en, this message translates to:
+  /// **'Export my data'**
+  String get exportData;
+
+  /// No description provided for @exportCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Your private export was copied to the clipboard.'**
+  String get exportCopied;
+
+  /// No description provided for @deleteData.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my data'**
+  String get deleteData;
+
+  /// No description provided for @deleteDataConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This immediately deletes this device\'s private data. Cloud deletion, if linked, stays pending until the server confirms it.'**
+  String get deleteDataConfirm;
+
+  /// No description provided for @localDataDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Local private data was deleted.'**
+  String get localDataDeleted;
+
+  /// No description provided for @cloudDeletionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Local data is deleted; cloud deletion is still pending server confirmation.'**
+  String get cloudDeletionPending;
+
+  /// No description provided for @cloudDeletionConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server confirmed cloud account deletion.'**
+  String get cloudDeletionConfirmed;
+
+  /// No description provided for @cloudSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sync'**
+  String get cloudSync;
+
+  /// No description provided for @cloudSyncLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Local-only. Cloud is optional; your data stays on this device.'**
+  String get cloudSyncLocalOnly;
+
+  /// No description provided for @syncSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending · {conflicts} conflicts need a choice'**
+  String syncSummary(int count, int conflicts);
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last sync attempt needs a retry.'**
+  String get syncFailed;
+
+  /// No description provided for @retrySync.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry sync'**
+  String get retrySync;
+
+  /// No description provided for @keepLocalVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this device\'s version'**
+  String get keepLocalVersion;
+
+  /// No description provided for @useCloudVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Use cloud version'**
+  String get useCloudVersion;
+
+  /// No description provided for @resolveSyncConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which version to keep'**
+  String get resolveSyncConflict;
+
   /// No description provided for @email.
   ///
   /// In en, this message translates to:

@@ -59,6 +59,68 @@ class AppLocalizationsDe extends AppLocalizations {
   String get signIn => 'Anmelden';
 
   @override
+  String get linkLocalData =>
+      'Lokale Daten dieses Geräts mit diesem Konto verknüpfen (nicht zusammenführen)';
+
+  @override
+  String get cloudAccountUnavailable =>
+      'Cloud-Konten sind nicht verfügbar. Lokale Funktionen bleiben auf diesem Gerät nutzbar.';
+
+  @override
+  String get exportData => 'Meine Daten exportieren';
+
+  @override
+  String get exportCopied =>
+      'Der private Export wurde in die Zwischenablage kopiert.';
+
+  @override
+  String get deleteData => 'Meine Daten löschen';
+
+  @override
+  String get deleteDataConfirm =>
+      'Private Daten auf diesem Gerät werden sofort gelöscht. Eine Cloud-Löschung bleibt bei Verknüpfung bis zur Serverbestätigung ausstehend.';
+
+  @override
+  String get localDataDeleted => 'Lokale private Daten wurden gelöscht.';
+
+  @override
+  String get cloudDeletionPending =>
+      'Lokale Daten sind gelöscht; die Cloud-Löschung wartet auf die Serverbestätigung.';
+
+  @override
+  String get cloudDeletionConfirmed =>
+      'Der Server hat die Löschung des Cloud-Kontos bestätigt.';
+
+  @override
+  String get cloudSync => 'Cloud-Synchronisierung';
+
+  @override
+  String get cloudSyncLocalOnly =>
+      'Nur lokal. Die Cloud ist optional; deine Daten bleiben auf diesem Gerät.';
+
+  @override
+  String syncSummary(int count, int conflicts) {
+    return '$count ausstehend · $conflicts Konflikte benötigen eine Auswahl';
+  }
+
+  @override
+  String get syncFailed =>
+      'Der letzte Synchronisierungsversuch muss wiederholt werden.';
+
+  @override
+  String get retrySync => 'Synchronisierung wiederholen';
+
+  @override
+  String get keepLocalVersion => 'Version auf diesem Gerät behalten';
+
+  @override
+  String get useCloudVersion => 'Cloud-Version verwenden';
+
+  @override
+  String get resolveSyncConflict =>
+      'Wähle die Version, die behalten werden soll';
+
+  @override
   String get email => 'E-Mail';
 
   @override

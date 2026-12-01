@@ -1,13 +1,16 @@
 import '../../../core/database/app_database.dart';
+import '../../../core/database/platform_fts4_support.dart';
 import '../domain/bible_book.dart';
 import '../domain/bible_repository.dart';
 import '../domain/bible_translation.dart';
 import '../domain/bible_verse.dart';
 
 class LocalBibleRepository implements BibleRepository {
-  LocalBibleRepository(this._database);
+  LocalBibleRepository(this._database, {bool? useFts4})
+      : _useFts4 = useFts4 ?? platformSupportsFts4;
 
   final AppDatabase _database;
+  final bool _useFts4;
 
   @override
   Stream<List<BibleTranslation>> watchTranslations() =>
@@ -98,6 +101,20 @@ class LocalBibleRepository implements BibleRepository {
         .toList(growable: false);
     if (tokens.isEmpty) return const [];
     final match = tokens.length == 1 ? tokens.single : '"${tokens.join(' ')}"';
+    if (!_useFts4) {
+      final phrase = tokens.join(' ');
+      final rows = await _database.raw.rawQuery(
+        '''
+        SELECT v.*
+        FROM bible_verses AS v
+        WHERE v.translation_id = ? AND instr(lower(v.text), lower(?)) > 0
+        ORDER BY v.book_position, v.chapter, v.number
+        LIMIT 100
+        ''',
+        [translationId, phrase],
+      );
+      return rows.map(_verseFromRow).toList(growable: false);
+    }
     final rows = await _database.raw.rawQuery(
       '''
       SELECT v.*

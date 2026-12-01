@@ -58,6 +58,64 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signIn => 'تسجيل الدخول';
 
   @override
+  String get linkLocalData =>
+      'ربط البيانات المحلية على هذا الجهاز بهذا الحساب دون دمجها';
+
+  @override
+  String get cloudAccountUnavailable =>
+      'الحسابات السحابية غير متاحة. تظل الميزات المحلية متاحة على هذا الجهاز.';
+
+  @override
+  String get exportData => 'تصدير بياناتي';
+
+  @override
+  String get exportCopied => 'تم نسخ التصدير الخاص إلى الحافظة.';
+
+  @override
+  String get deleteData => 'حذف بياناتي';
+
+  @override
+  String get deleteDataConfirm =>
+      'سيتم حذف البيانات الخاصة على هذا الجهاز فورًا. يظل حذف السحابة، إن كان الحساب مرتبطًا، معلقًا حتى يؤكده الخادم.';
+
+  @override
+  String get localDataDeleted => 'تم حذف البيانات الخاصة المحلية.';
+
+  @override
+  String get cloudDeletionPending =>
+      'حُذفت البيانات المحلية؛ وما زال حذف السحابة بانتظار تأكيد الخادم.';
+
+  @override
+  String get cloudDeletionConfirmed => 'أكد الخادم حذف الحساب السحابي.';
+
+  @override
+  String get cloudSync => 'مزامنة السحابة';
+
+  @override
+  String get cloudSyncLocalOnly =>
+      'محلي فقط. السحابة اختيارية؛ وتبقى بياناتك على هذا الجهاز.';
+
+  @override
+  String syncSummary(int count, int conflicts) {
+    return '$count معلقة · $conflicts تعارضات تحتاج إلى اختيار';
+  }
+
+  @override
+  String get syncFailed => 'تحتاج محاولة المزامنة الأخيرة إلى إعادة المحاولة.';
+
+  @override
+  String get retrySync => 'إعادة محاولة المزامنة';
+
+  @override
+  String get keepLocalVersion => 'الاحتفاظ بنسخة هذا الجهاز';
+
+  @override
+  String get useCloudVersion => 'استخدام نسخة السحابة';
+
+  @override
+  String get resolveSyncConflict => 'اختر النسخة التي تريد الاحتفاظ بها';
+
+  @override
   String get email => 'البريد الإلكتروني';
 
   @override

@@ -2,13 +2,33 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Public audio assets are read-only and must be published out of band.
     match /audio/{allPaths=**} {
       allow read: if true;
       allow write: if false;
     }
 
+    // Users may write only bounded, typed files below their own namespace.
     match /users/{uid}/{allPaths=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.size < 5242880
+        && request.resource.contentType.matches(
+          'image/(jpeg|png)|application/pdf|audio/(mp4|m4a)'
+        );
+      allow delete: if isOwner(uid);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }

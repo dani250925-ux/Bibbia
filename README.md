@@ -25,6 +25,14 @@ Architecture layout.
 Android and iOS host projects are already included. Keep their Firebase,
 application-ID, and signing configuration; do not regenerate them.
 
+On a Windows host used for Android/iOS or browser preview, Flutter can try to
+create plugin symlinks for unrelated desktop targets during package resolution.
+Disable those user-level targets first (no administrator access required):
+
+```powershell
+flutter config --no-enable-linux-desktop --no-enable-windows-desktop
+```
+
 Resolve packages and generate localized Dart code:
 
 ```powershell
@@ -32,9 +40,8 @@ flutter pub get
 flutter gen-l10n
 ```
 
-On Windows, Flutter plugins need symbolic-link support. Enable Windows
-Developer Mode before resolving/building plugins if Flutter reports that
-symlinks are unavailable.
+Windows or Linux desktop builds may still require symbolic-link support. The
+Android/iOS targets and Chrome preview do not need those desktop targets.
 
 Deploy the Firestore and Storage rules and composite indexes after selecting a
 Firebase project:
@@ -50,6 +57,31 @@ flutter run
 flutter analyze
 flutter test
 ```
+
+## Browser preview on Windows
+
+The Chrome preview uses SQLite compiled to WebAssembly, with its database
+persisted in the browser's IndexedDB. It does not need Windows Developer Mode.
+After disabling the unrelated desktop targets as described above, set up the
+web SQLite worker and run the preview:
+
+```powershell
+flutter pub get
+flutter pub run sqflite_common_ffi_web:setup
+flutter run -d chrome --web-hostname 127.0.0.1 --web-port 8080
+```
+
+If you later need Linux or Windows desktop builds, re-enable their Flutter
+targets with `flutter config --enable-linux-desktop --enable-windows-desktop`;
+those native builds may require symlink privileges on Windows.
+
+Keep the port at `8080` to reopen the same browser database; browser storage is
+isolated by origin and port. The preview uses local Bible and personal data.
+Firebase-dependent sign-in, notifications, and cloud audio require their web
+configuration; offline audio downloads are unavailable in the browser preview.
+The WebAssembly SQLite build does not include FTS4, so preview search uses a
+local, case-insensitive literal-substring fallback; Android/iOS retain the
+diacritic-aware FTS4 index.
 
 The first launch validates and imports the approved WEB asset into the local
 database. This import and subsequent Bible reading/search do not require a
@@ -100,7 +132,7 @@ importing the bundled snapshot and reading it do not.
    rules in production.
 5. Add the Android/iOS Firebase Messaging configuration and APNs credentials.
    The profile screen requests notification permission and registers the
-   current FCM token to the signed-in user's document.
+   current FCM token in the signed-in user's private `fcm_tokens` collection.
 6. For voice questions, add Android `RECORD_AUDIO` permission and the iOS
    `NSMicrophoneUsageDescription` and `NSSpeechRecognitionUsageDescription`
    entries to the generated native projects. Set the iOS deployment target to
@@ -111,6 +143,19 @@ study data. A cloud sign-in attempt surfaces the Firebase configuration error;
 no private credentials or service-account keys are embedded in this repository.
 The generated Firebase client options are public app configuration, not server
 credentials.
+
+### Firebase rules tests
+
+The Firestore and Storage rules tests use the local Firebase Emulator Suite and
+do not create cloud resources. Install Node.js and a JDK, then run:
+
+```powershell
+npm ci
+npm run test:emulators
+```
+
+The Firebase CLI starts Auth, Firestore, and Storage emulators on the ports in
+`firebase.json` and shuts them down after the tests.
 
 Release signing keys are intentionally not included or configured with the
 debug certificate. Configure signing credentials in the protected release
@@ -158,13 +203,15 @@ does not replace the mobile system SQLite. Native builds/device tests are not
 available in the current Windows environment (Android SDK unavailable; iOS
 requires macOS/Xcode).
 
-Schema v2 includes Bible content/provenance, preferences, reading history,
-bookmarks, highlights, notes, plan progress/reminders, prayer history, cache,
-and future sync outbox/tombstones. Migrations are sequential and transactional;
-failed upgrades preserve the old schema and user rows. Locale preferences are
-migrated from the legacy SharedPreferences key into SQLite. Core providers use
-local repositories; Firebase remains an optional cloud adapter. The outbox
-schema is reserved for Phase 4 and does not imply that cloud sync is implemented.
+The current SQLite schema is v3. It includes Bible content/provenance,
+account-scoped preferences and reading data, bookmarks, highlights, notes, plan
+progress/reminders, prayer history, cache, durable sync outbox/tombstones, and
+local account namespaces. Migrations are sequential and transactional; failed
+upgrades preserve the old schema and user rows. Locale preferences are migrated
+from the legacy SharedPreferences key into SQLite. Core providers use local
+repositories; Firebase remains an optional cloud adapter. See
+[`docs/phase4-identity-sync.md`](docs/phase4-identity-sync.md) for identity,
+sync, export, deletion, security, and quota limits.
 No reading-plan corpus has been approved or bundled, so the Plans screen reports
 that there are no offline plans rather than showing fabricated plans.
 

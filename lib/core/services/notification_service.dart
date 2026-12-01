@@ -15,8 +15,14 @@ class NotificationService {
     await _messaging.requestPermission();
     final token = await _messaging.getToken();
     if (token == null) return;
-    await _firestore.collection('users').doc(user.uid).set({
-      'fcmTokens': FieldValue.arrayUnion([token]),
-    }, SetOptions(merge: true));
+    await _firestore
+        .collection('users')
+        .doc(user.uid)
+        .collection('fcm_tokens')
+        .doc(token)
+        .set({
+      'token': token,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
   }
 }

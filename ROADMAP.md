@@ -131,8 +131,9 @@ that item rather than replacing it with sample or placeholder text.
 ## Phase 3 — SQLite source of truth and lossless migrations
 
 - [x] Select and document the maintained `sqflite` Android/iOS integration
-  without a paid service; use SQLite FTS4 `unicode61` as the tested FTS5
-  equivalent, with no code generation.
+  and the Chrome `sqflite_common_ffi_web` preview adapter without a paid
+  service; native SQLite uses FTS4 `unicode61` as the tested FTS5 equivalent,
+  while the WebAssembly build uses a local substring-search fallback.
 - [x] Design versioned tables/indexes for translations, books, chapters,
   verses, references, imported resources, user profile/preferences, reading
   history/position, bookmarks, highlights, notes, plans/progress, reminders,
@@ -152,35 +153,71 @@ that item rather than replacing it with sample or placeholder text.
 network; migrations preserve fixture data and never silently reset; search
 fixtures pass offline; analyzer/tests pass.
 
-**Verification:** `flutter analyze` and `flutter test` pass. Tests cover fresh
-schema creation, migration rollback/recovery and preserved local records,
-offline repository persistence, all 66 WEB books, and case-/diacritic-insensitive
-phrase search. Native Android/iOS builds and device smoke tests were not
-available in the Windows environment (Android SDK/Xcode unavailable).
+**Verification:** `flutter analyze`, `flutter test`, and `flutter build web`
+pass. Tests cover fresh schema creation, migration rollback/recovery and
+preserved local records, offline repository persistence, all 66 WEB books, and
+case-/diacritic-insensitive native phrase search. Chrome startup was smoke
+tested with the SQLite WASM/IndexedDB adapter. Native Android/iOS builds and
+device smoke tests were not available in the Windows environment (Android SDK
+unavailable; iOS requires macOS/Xcode).
 
 ## Phase 4 — Offline-first identity, cloud synchronization, and security
 
-- [ ] Define local-only identity and account-link/sign-in transitions, including
+- [x] Define local-only identity and account-link/sign-in transitions, including
   collision/merge policy and account switching.
-- [ ] Implement durable outbox mutations with stable idempotency keys,
+- [x] Implement durable outbox mutations with stable idempotency keys,
   retry/backoff, tombstones, per-account partitioning, explicit conflict
-  resolution, and observable sync/error/pending state.
-- [ ] Prove duplicate delivery and app termination cannot duplicate/lossily
-  apply bookmarks, notes, highlights, plan completions, prayers, or deletes.
-- [ ] Implement Firebase sign-in/linking and private Firestore sync as optional
+  resolution, connectivity-triggered sync, serialized sync runs, and observable
+  sync/error/pending state.
+- [x] Add local tests for ambiguous delivery replay, pending queue restart,
+  entity partitioning, and repeated plan/prayer/bookmark/highlight mutations.
+- [ ] Verify duplicate delivery and process termination against Firebase for
+  bookmarks, notes, highlights, plan completions, prayers, and deletes.
+- [x] Implement Firebase sign-in/linking and private Firestore sync as optional
   transport; keep locally useful flows available when signed out or offline.
-- [ ] Define Firestore/Storage rules and indexes for deny-by-default private
+- [ ] Exercise sign-in, link collisions, remote import/replay, and reconnect
+  against Firebase Emulator or configured test devices.
+- [x] Define Firestore/Storage rules and indexes for deny-by-default private
   ownership, immutable public scripture, validated user writes, and
   server-authorized admin content. Add emulator fixtures and attack-case tests.
-- [ ] Implement privacy-safe local/cloud data export and account/data deletion,
-  including offline pending deletion, reconnect retry, server verification,
-  sign-out cleanup, and a second-user device-isolation test.
-- [ ] Add cost/quota documentation and verify the feature set needs no paid API
+- [ ] Run the complete Firestore/Storage Emulator rules suite, including
+  owner/other-owner, malformed-write, admin-revocation, and FCM-token cases.
+- [x] Implement privacy-safe local export, account/data deletion, offline
+  pending deletion, reconnect retry, sign-out cleanup, and remote deletion
+  transport.
+- [ ] Verify cloud deletion confirmation, same-account reauthentication/retry,
+  and second-user device isolation on Firebase Emulator or configured devices.
+- [x] Add cost/quota documentation and verify the feature set needs no paid API
   or recurring subscription. Cloud stays optional and has safe failure paths.
 
 **Acceptance:** airplane-mode tests plus sync-on-reconnect/replay/conflict tests
 pass; no user can read/write another user's data; deletion/export is verified
 locally and with Firebase Emulator; no secret is present in app assets/source.
+
+### Phase 4 progress and verification
+
+- Local identity and outbox foundations are implemented and covered by
+  `test/features/auth/local_identity_repository_test.dart`,
+  `test/core/sync/local_sync_coordinator_test.dart`, prayer repository tests,
+  export/deletion tests, and schema migration fixtures. Local account switches
+  and fake-transport ambiguous replay are verified; these do not prove
+  end-to-end Firebase transport, server de-duplication, or physical-device
+  isolation.
+- The rules suite contains owner, malformed-write, admin-claim, Storage, and
+  FCM-token cases. `npm run test:emulators` could not start in this Windows
+  environment because Firebase CLI could not spawn `java -version`; no current
+  Emulator result is claimed. `node --check test/firebase/rules.test.cjs`
+  passed syntax validation only.
+- `flutter analyze` — no issues. `flutter test` — all tests passed (44 reported
+  by the runner). The migration rollback fixture intentionally injects a
+  duplicate FTS trigger; its expected SQLite exception is printed while the
+  rollback/recovery assertions pass. `flutter build web --no-pub` also passed;
+  the Chrome preview was not opened again.
+- Quota/cost, identity lifecycle, export boundaries, and deletion limitations
+  are documented in `docs/phase4-identity-sync.md`. The local export and offline
+  deletion queue are tested, but cloud sign-in/sync/deletion and second-user
+  device isolation remain unverified. Phase 4 acceptance is therefore still
+  open; do not begin Phase 5 until Emulator/device verification is completed.
 
 ## Phase 5 — Complete Bible reader and personal study
 

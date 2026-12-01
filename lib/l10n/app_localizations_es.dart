@@ -59,6 +59,66 @@ class AppLocalizationsEs extends AppLocalizations {
   String get signIn => 'Iniciar sesión';
 
   @override
+  String get linkLocalData =>
+      'Vincular los datos locales de este dispositivo a esta cuenta (sin fusionarlos)';
+
+  @override
+  String get cloudAccountUnavailable =>
+      'Las cuentas en la nube no están disponibles. Las funciones locales siguen disponibles en este dispositivo.';
+
+  @override
+  String get exportData => 'Exportar mis datos';
+
+  @override
+  String get exportCopied => 'La exportación privada se copió al portapapeles.';
+
+  @override
+  String get deleteData => 'Eliminar mis datos';
+
+  @override
+  String get deleteDataConfirm =>
+      'Los datos privados de este dispositivo se eliminarán ahora. La eliminación en la nube, si está vinculada, queda pendiente de confirmación del servidor.';
+
+  @override
+  String get localDataDeleted => 'Se eliminaron los datos privados locales.';
+
+  @override
+  String get cloudDeletionPending =>
+      'Los datos locales se eliminaron; la eliminación en la nube espera la confirmación del servidor.';
+
+  @override
+  String get cloudDeletionConfirmed =>
+      'El servidor confirmó la eliminación de la cuenta en la nube.';
+
+  @override
+  String get cloudSync => 'Sincronización en la nube';
+
+  @override
+  String get cloudSyncLocalOnly =>
+      'Solo local. La nube es opcional; tus datos permanecen en este dispositivo.';
+
+  @override
+  String syncSummary(int count, int conflicts) {
+    return '$count pendientes · $conflicts conflictos por resolver';
+  }
+
+  @override
+  String get syncFailed =>
+      'El último intento de sincronización necesita reintentarse.';
+
+  @override
+  String get retrySync => 'Reintentar sincronización';
+
+  @override
+  String get keepLocalVersion => 'Conservar la versión de este dispositivo';
+
+  @override
+  String get useCloudVersion => 'Usar la versión de la nube';
+
+  @override
+  String get resolveSyncConflict => 'Elige qué versión conservar';
+
+  @override
   String get email => 'Correo electrónico';
 
   @override
