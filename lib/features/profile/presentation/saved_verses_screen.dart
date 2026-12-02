@@ -1,8 +1,11 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../features/bible/domain/bible_reference.dart';
 import '../../../features/bible/domain/bible_verse.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -88,15 +91,44 @@ class _StudyEntryList extends ConsumerWidget {
             final verse = _verseFromEntry(entry);
             final note = entry['note'] as String?;
             final color = entry['color'] as String?;
+            final theme = Theme.of(context);
             return Card(
               child: ListTile(
                 onTap: () => _openPassage(context, verse, l10n),
                 title: Text(verse.reference),
-                subtitle: Text(
-                  kind == _EntryKind.note && note != null
-                      ? '${verse.text}\n\n$note'
-                      : verse.text,
-                ),
+                subtitle: kind == _EntryKind.note && note != null
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            verse.text,
+                            style: AppTheme.bibleSerif(
+                              color: theme.colorScheme.onSurface,
+                              fontSize: 16,
+                              height: 1.45,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          _ClickableReferences(
+                            text: note,
+                            onOpen: (reference) => _openNoteReference(
+                              context,
+                              ref,
+                              verse,
+                              reference,
+                              l10n,
+                            ),
+                          ),
+                        ],
+                      )
+                    : Text(
+                        verse.text,
+                        style: AppTheme.bibleSerif(
+                          color: theme.colorScheme.onSurface,
+                          fontSize: 16,
+                          height: 1.45,
+                        ),
+                      ),
                 leading: kind == _EntryKind.highlight
                     ? CircleAvatar(
                         backgroundColor: _colorFromHex(color),
@@ -172,6 +204,123 @@ class _StudyEntryList extends ConsumerWidget {
             .showSnackBar(SnackBar(content: Text(error.toString())));
       }
     }
+  }
+}
+
+Future<void> _openNoteReference(
+  BuildContext context,
+  WidgetRef ref,
+  BibleVerse sourceVerse,
+  BibleReference reference,
+  AppLocalizations l10n,
+) async {
+  try {
+    final verses = await BibleReferenceResolver.resolve(
+      repository: ref.read(bibleRepositoryProvider),
+      translationId: sourceVerse.translationId,
+      reference: reference,
+    );
+    if (!context.mounted) return;
+    if (verses == null || verses.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.referenceUnavailable)),
+      );
+      return;
+    }
+    final first = verses.first;
+    final location = Uri(
+      path: '/bible',
+      queryParameters: {
+        'translation': first.translationId,
+        'book': first.bookId,
+        'chapter': '${first.chapter}',
+        'verse': '${first.number}',
+      },
+    );
+    context.go(location.toString());
+  } catch (error) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('${l10n.error}: $error')));
+    }
+  }
+}
+
+class _ClickableReferences extends StatefulWidget {
+  const _ClickableReferences({required this.text, required this.onOpen});
+
+  final String text;
+  final ValueChanged<BibleReference> onOpen;
+
+  @override
+  State<_ClickableReferences> createState() => _ClickableReferencesState();
+}
+
+class _ClickableReferencesState extends State<_ClickableReferences> {
+  final _recognizers = <String, TapGestureRecognizer>{};
+
+  @override
+  void didUpdateWidget(covariant _ClickableReferences oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text != widget.text) _disposeRecognizers();
+  }
+
+  @override
+  void dispose() {
+    _disposeRecognizers();
+    super.dispose();
+  }
+
+  void _disposeRecognizers() {
+    for (final recognizer in _recognizers.values) {
+      recognizer.dispose();
+    }
+    _recognizers.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final references = BibleReferenceParser.parse(widget.text);
+    if (references.isEmpty) {
+      return Text(
+        widget.text,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.45),
+      );
+    }
+    final children = <InlineSpan>[];
+    var cursor = 0;
+    for (final reference in references) {
+      if (reference.startOffset > cursor) {
+        children.add(
+          TextSpan(text: widget.text.substring(cursor, reference.startOffset)),
+        );
+      }
+      final label = reference.textIn(widget.text);
+      final recognizer = _recognizers.putIfAbsent(
+        label,
+        () => TapGestureRecognizer()
+          ..onTap = () => widget.onOpen(reference),
+      );
+      children.add(
+        TextSpan(
+          text: label,
+          recognizer: recognizer,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.primary,
+            decoration: TextDecoration.underline,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+      cursor = reference.endOffset;
+    }
+    if (cursor < widget.text.length) {
+      children.add(TextSpan(text: widget.text.substring(cursor)));
+    }
+    return Text.rich(
+      TextSpan(children: children),
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.45),
+    );
   }
 }
 

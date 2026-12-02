@@ -40,6 +40,63 @@ void main() {
     expect(secondValues, hasLength(2));
   });
 
+  test('phase 6 migration seeds plans and preserves existing v3 data',
+      () async {
+    final directory =
+        await Directory.systemTemp.createTemp('bible-ai-v3-upgrade-');
+    final databasePath = path.join(directory.path, 'v3.sqlite3');
+    addTearDown(() => directory.delete(recursive: true));
+
+    final versionThree = await AppDatabase.open(
+      databasePath: databasePath,
+      factory: databaseFactoryFfi,
+      version: 3,
+    );
+    await versionThree.raw.insert('reading_plans', {
+      'id': 'user-plan',
+      'title': 'Existing plan',
+      'description': 'Keep this row',
+      'duration_days': 5,
+      'day_count': 5,
+    });
+    await versionThree.raw.insert('notes', {
+      'id': 'saved-note',
+      'owner_id': 'local',
+      'verse_id': 'engwebp:john:3:16',
+      'translation_id': 'engwebp',
+      'book_id': 'john',
+      'book_name': 'John',
+      'chapter': 3,
+      'verse_number': 16,
+      'text': 'Bible text',
+      'reference': 'John 3:16',
+      'note': 'Preserve during the new migration',
+      'updated_at': '2026-01-02T00:00:00.000Z',
+    });
+    await versionThree.close();
+
+    final upgraded = await AppDatabase.open(
+      databasePath: databasePath,
+      factory: databaseFactoryFfi,
+    );
+    addTearDown(upgraded.close);
+    final plans = await upgraded.raw.query(
+      'reading_plans',
+      orderBy: 'duration_days',
+    );
+    expect(plans.map((row) => row['id']), [
+      'user-plan',
+      'plan_7_gospels',
+      'plan_30_gospels',
+      'plan_90_bible',
+    ]);
+    expect(
+      (await upgraded.raw.query('notes')).single['note'],
+      'Preserve during the new migration',
+    );
+    expect(await upgraded.raw.query('bible_verse_search'), isEmpty);
+  });
+
   test('upgrades v2 private records and outbox into local account namespace',
       () async {
     final directory =

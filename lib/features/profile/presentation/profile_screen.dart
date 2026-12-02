@@ -28,10 +28,11 @@ class ProfileScreen extends ConsumerWidget {
     final sync = ref.watch(syncStatusProvider);
     final pendingDeletions = ref.watch(pendingCloudDeletionCountProvider);
     final theme = Theme.of(context);
+    final darkMode = ref.watch(themeModeProvider) == ThemeMode.dark;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.profile)),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(22, 16, 22, 32),
         children: [
           Card(
             child: Column(
@@ -131,25 +132,37 @@ class ProfileScreen extends ConsumerWidget {
           ),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(22),
               child: auth.when(
                 data: (user) => Row(
                   children: [
                     CircleAvatar(
-                      radius: 28,
-                      child: Text(_initialFor(user)),
+                      radius: 30,
+                      backgroundColor: theme.colorScheme.primaryContainer,
+                      foregroundColor: theme.colorScheme.onPrimaryContainer,
+                      child: Text(
+                        _initialFor(user),
+                        style: theme.textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 16),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             user?.displayName ?? user?.email ?? l10n.profile,
-                            style: theme.textTheme.titleMedium
+                            style: theme.textTheme.titleLarge
                                 ?.copyWith(fontWeight: FontWeight.w700),
                           ),
-                          if (user == null) Text(l10n.welcome),
+                          const SizedBox(height: 4),
+                          Text(
+                            user?.email ?? l10n.welcome,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -162,22 +175,51 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           Card(
-            child: ListTile(
-              leading: const Icon(Icons.local_fire_department_outlined),
-              title: Text(l10n.profileStats),
-              subtitle: StreamBuilder(
-                stream:
-                    ref.read(userDataRepositoryProvider).watchReadingStats(),
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return Text('${l10n.error}: ${snapshot.error}');
-                  }
-                  final streak =
-                      (snapshot.data?['streakDays'] as num?)?.toInt() ?? 0;
-                  final days =
-                      (snapshot.data?['readingDays'] as num?)?.toInt() ?? 0;
-                  return Text('${l10n.streak}: $streak · $days');
-                },
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.profileStats,
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 16),
+                  StreamBuilder(
+                    stream: ref
+                        .read(userDataRepositoryProvider)
+                        .watchReadingStats(),
+                    builder: (context, snapshot) {
+                      if (snapshot.hasError) {
+                        return Text('${l10n.error}: ${snapshot.error}');
+                      }
+                      final streak =
+                          (snapshot.data?['streakDays'] as num?)?.toInt() ?? 0;
+                      final days =
+                          (snapshot.data?['readingDays'] as num?)?.toInt() ?? 0;
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: _ProfileMetric(
+                              icon: Icons.local_fire_department_outlined,
+                              label: l10n.streak,
+                              value: '$streak',
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _ProfileMetric(
+                              icon: Icons.menu_book_outlined,
+                              label: l10n.days(days),
+                              value: '$days',
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
           ),
@@ -197,35 +239,73 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          Text(l10n.language, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
-            key: ValueKey(Localizations.localeOf(context).languageCode),
-            initialValue: Localizations.localeOf(context).languageCode,
-            decoration: InputDecoration(labelText: l10n.language),
-            items: [
-              for (final entry in _languages.entries)
-                DropdownMenuItem(
-                  value: entry.key,
-                  child: Text(entry.value),
-                ),
-            ],
-            onChanged: (code) async {
-              if (code != null) {
-                try {
-                  await ref
-                      .read(localeProvider.notifier)
-                      .setLocale(Locale(code));
-                } catch (error) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(error.toString())),
-                    );
-                  }
-                }
-              }
-            },
+          const SizedBox(height: 20),
+          Text(
+            l10n.language,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  DropdownButtonFormField<String>(
+                    key: ValueKey(Localizations.localeOf(context).languageCode),
+                    initialValue: Localizations.localeOf(context).languageCode,
+                    decoration: InputDecoration(labelText: l10n.language),
+                    items: [
+                      for (final entry in _languages.entries)
+                        DropdownMenuItem(
+                          value: entry.key,
+                          child: Text(entry.value),
+                        ),
+                    ],
+                    onChanged: (code) async {
+                      if (code != null) {
+                        try {
+                          await ref
+                              .read(localeProvider.notifier)
+                              .setLocale(Locale(code));
+                        } catch (error) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(error.toString())),
+                            );
+                          }
+                        }
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    secondary: Icon(
+                      darkMode
+                          ? Icons.dark_mode_outlined
+                          : Icons.light_mode_outlined,
+                    ),
+                    title: Text(l10n.darkMode),
+                    value: darkMode,
+                    onChanged: (enabled) async {
+                      try {
+                        await ref
+                            .read(themeModeProvider.notifier)
+                            .setDarkMode(enabled);
+                      } catch (error) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(error.toString())),
+                          );
+                        }
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 24),
           OutlinedButton.icon(
@@ -386,5 +466,49 @@ class ProfileScreen extends ConsumerWidget {
         );
       }
     }
+  }
+}
+
+class _ProfileMetric extends StatelessWidget {
+  const _ProfileMetric({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: theme.colorScheme.primary),
+          const SizedBox(height: 12),
+          Text(
+            value,
+            style: theme.textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -31,7 +31,12 @@ class AppShell extends StatelessWidget {
       Icons.person_outline,
     ];
     return Scaffold(
-      body: child,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960),
+          child: child,
+        ),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
         onDestinationSelected: (index) => context.go(_locations[index]),

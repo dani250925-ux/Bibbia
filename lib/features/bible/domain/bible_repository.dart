@@ -11,5 +11,10 @@ abstract interface class BibleRepository {
     int chapter,
   );
   Future<BibleVerse?> getVerseOfTheDay();
-  Future<List<BibleVerse>> search(String translationId, String query);
+  Future<List<BibleVerse>> search(
+    String translationId,
+    String query, {
+    String? bookId,
+    bool exactPhrase = false,
+  });
 }

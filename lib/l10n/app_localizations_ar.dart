@@ -235,6 +235,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readerNightMode => 'القراءة الليلية';
 
   @override
+  String get darkMode => 'الوضع الداكن';
+
+  @override
   String get selectVerses => 'تحديد الآيات';
 
   @override

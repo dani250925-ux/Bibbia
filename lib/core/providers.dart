@@ -26,6 +26,7 @@ import '../features/user/data/local_user_data_repository.dart';
 import '../features/user/domain/user_data_repository.dart';
 import 'database/app_database.dart';
 import 'locale_controller.dart';
+import 'theme/theme_mode_controller.dart';
 import 'services/notification_service.dart';
 import 'sync/connectivity_sync_scheduler.dart';
 import 'sync/firebase_firestore_sync_transport.dart';
@@ -153,6 +154,9 @@ final authStateChangesProvider = StreamProvider<User?>((ref) {
 });
 final localeProvider = StateNotifierProvider<LocaleController, Locale?>(
   (ref) => LocaleController(ref.watch(appDatabaseProvider)),
+);
+final themeModeProvider = StateNotifierProvider<ThemeModeController, ThemeMode>(
+  (ref) => ThemeModeController(ref.watch(appDatabaseProvider)),
 );
 
 void _reportSyncError(Object error, StackTrace stackTrace) {

@@ -50,6 +50,12 @@ void main() {
       'number': 1,
       'text': 'Café by the blue river.',
     });
+    await database.raw.insert('bible_verse_search', {
+      'verse_id': 'test:genesis:1:1',
+      'translation_id': 'test',
+      'book_id': 'genesis',
+      'normalized_text': 'cafe by the blue river',
+    });
     await database.raw.insert('bible_verses', {
       'id': 'test:genesis:1:2',
       'translation_id': 'test',
@@ -59,6 +65,12 @@ void main() {
       'chapter': 1,
       'number': 2,
       'text': 'The blue river is calm.',
+    });
+    await database.raw.insert('bible_verse_search', {
+      'verse_id': 'test:genesis:1:2',
+      'translation_id': 'test',
+      'book_id': 'genesis',
+      'normalized_text': 'the blue river is calm',
     });
 
     final repository = LocalBibleRepository(database);
@@ -73,7 +85,14 @@ void main() {
       (await repository.search('test', 'blue river')).map((verse) => verse.id),
       ['test:genesis:1:1', 'test:genesis:1:2'],
     );
-    expect(await repository.search('test', 'river blue'), isEmpty);
+    expect(
+      (await repository.search('test', 'river blue')).map((verse) => verse.id),
+      ['test:genesis:1:1', 'test:genesis:1:2'],
+    );
+    expect(
+      await repository.search('test', 'river blue', exactPhrase: true),
+      isEmpty,
+    );
     expect(await repository.search('test', '  -- '), isEmpty);
     expect(
       (await webFallbackRepository.search('test', 'BLUE'))
@@ -87,6 +106,14 @@ void main() {
     );
     expect(
       await webFallbackRepository.search('test', 'river blue'),
+      hasLength(2),
+    );
+    expect(
+      await webFallbackRepository.search(
+        'test',
+        'river blue',
+        exactPhrase: true,
+      ),
       isEmpty,
     );
   });

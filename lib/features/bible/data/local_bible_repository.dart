@@ -2,6 +2,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/platform_fts4_support.dart';
 import '../domain/bible_book.dart';
 import '../domain/bible_repository.dart';
+import '../domain/bible_search_normalizer.dart';
 import '../domain/bible_translation.dart';
 import '../domain/bible_verse.dart';
 
@@ -93,38 +94,58 @@ class LocalBibleRepository implements BibleRepository {
   @override
   Future<List<BibleVerse>> search(
     String translationId,
-    String query,
-  ) async {
-    final tokens = query
-        .split(RegExp(r'[^\p{L}\p{N}]+', unicode: true))
-        .where((token) => token.isNotEmpty)
-        .toList(growable: false);
-    if (tokens.isEmpty) return const [];
-    final match = tokens.length == 1 ? tokens.single : '"${tokens.join(' ')}"';
-    if (!_useFts4) {
-      final phrase = tokens.join(' ');
-      final rows = await _database.raw.rawQuery(
-        '''
-        SELECT v.*
-        FROM bible_verses AS v
-        WHERE v.translation_id = ? AND instr(lower(v.text), lower(?)) > 0
-        ORDER BY v.book_position, v.chapter, v.number
-        LIMIT 100
-        ''',
-        [translationId, phrase],
+    String query, {
+    String? bookId,
+    bool exactPhrase = false,
+  }) async {
+    final normalizedQuery = BibleSearchNormalizer.normalize(query);
+    if (normalizedQuery.isEmpty) return const [];
+    final tokens = normalizedQuery.split(' ');
+
+    final conditions = <String>['s.translation_id = ?'];
+    final args = <Object?>[translationId];
+    if (bookId != null) {
+      conditions.add('s.book_id = ?');
+      args.add(bookId);
+    }
+    if (exactPhrase) {
+      conditions.add('instr(s.normalized_text, ?) > 0');
+      args.add(normalizedQuery);
+    } else {
+      for (final token in tokens) {
+        conditions.add("instr(' ' || s.normalized_text || ' ', ?) > 0");
+        args.add(' $token ');
+      }
+    }
+    if (_useFts4) {
+      final match = exactPhrase ? '"$normalizedQuery"' : tokens.join(' OR ');
+      conditions.add(
+        'v.rowid IN (SELECT docid FROM bible_verses_fts WHERE bible_verses_fts MATCH ?)',
       );
-      return rows.map(_verseFromRow).toList(growable: false);
+      args.add(match);
     }
     final rows = await _database.raw.rawQuery(
       '''
       SELECT v.*
-      FROM bible_verses_fts
-      JOIN bible_verses AS v ON v.rowid = bible_verses_fts.docid
-      WHERE bible_verses_fts MATCH ? AND v.translation_id = ?
-      ORDER BY v.book_position, v.chapter, v.number
+      FROM bible_verse_search AS s
+      JOIN bible_verses AS v ON v.id = s.verse_id
+      WHERE ${conditions.join(' AND ')}
+      ORDER BY
+        CASE
+          WHEN s.normalized_text = ? THEN 0
+          WHEN instr(s.normalized_text, ?) = 1 THEN 1
+          WHEN instr(s.normalized_text, ?) > 0 THEN 2
+          ELSE 3
+        END,
+        v.book_position, v.chapter, v.number
       LIMIT 100
       ''',
-      [match, translationId],
+      [
+        ...args,
+        normalizedQuery,
+        normalizedQuery,
+        normalizedQuery,
+      ],
     );
     return rows.map(_verseFromRow).toList(growable: false);
   }

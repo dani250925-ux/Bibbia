@@ -9,9 +9,10 @@ void main() {
 
       expect(theme.brightness, Brightness.light);
       expect(theme.colorScheme.brightness, Brightness.light);
-      expect(theme.scaffoldBackgroundColor, const Color(0xFFF7F3E9));
-      expect(theme.colorScheme.surface, const Color(0xFFFFFCF5));
-      expect(theme.colorScheme.onSurface, const Color(0xFF2A2823));
+      expect(theme.scaffoldBackgroundColor, const Color(0xFFF8F6F0));
+      expect(theme.colorScheme.surface, const Color(0xFFFFFEFB));
+      expect(theme.colorScheme.onSurface, const Color(0xFF2D2A25));
+      expect(theme.textTheme.bodyMedium?.fontFamily, 'sans-serif');
     });
 
     test('dark uses charcoal surfaces, never absolute black', () {
@@ -19,9 +20,9 @@ void main() {
 
       expect(theme.brightness, Brightness.dark);
       expect(theme.colorScheme.brightness, Brightness.dark);
-      expect(theme.scaffoldBackgroundColor, const Color(0xFF17191B));
-      expect(theme.colorScheme.surface, const Color(0xFF202326));
-      expect(theme.colorScheme.onSurface, const Color(0xFFF2EEE5));
+      expect(theme.scaffoldBackgroundColor, const Color(0xFF222528));
+      expect(theme.colorScheme.surface, const Color(0xFF2A2D30));
+      expect(theme.colorScheme.onSurface, const Color(0xFFF1EEE7));
       expect(theme.scaffoldBackgroundColor, isNot(const Color(0xFF000000)));
       expect(theme.colorScheme.surface, isNot(const Color(0xFF000000)));
     });

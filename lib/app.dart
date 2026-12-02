@@ -17,7 +17,7 @@ class BibleAiApp extends ConsumerWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: ref.watch(themeModeProvider),
       locale: ref.watch(localeProvider),
       routerConfig: router,
       localizationsDelegates: const [

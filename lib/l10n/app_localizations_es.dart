@@ -238,6 +238,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get readerNightMode => 'Lectura nocturna';
 
   @override
+  String get darkMode => 'Modo oscuro';
+
+  @override
   String get selectVerses => 'Seleccionar versículos';
 
   @override

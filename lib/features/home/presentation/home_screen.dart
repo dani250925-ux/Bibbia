@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -15,8 +16,7 @@ class HomeScreen extends ConsumerWidget {
     final user = ref.watch(authStateChangesProvider).valueOrNull;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.appTitle,
-            style: const TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(l10n.appTitle),
         actions: [
           IconButton(
             tooltip: l10n.profile,
@@ -26,35 +26,77 @@ class HomeScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+        padding: const EdgeInsets.fromLTRB(22, 16, 22, 32),
         children: [
           Text(
-            user == null
-                ? l10n.welcome
-                : user.displayName ?? user.email ?? l10n.welcome,
-            style: theme.textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w700),
+            l10n.welcome,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.secondary,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 4),
+          Text(
+            user?.displayName ?? user?.email ?? l10n.appTitle,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: 24),
           const _VerseOfDayCard(),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           _ContinueReadingCard(
             title: l10n.continueReading,
             fallback: l10n.books,
           ),
-          const SizedBox(height: 16),
-          _FeatureCard(
-            icon: Icons.auto_awesome,
-            title: l10n.askAnything,
-            description: l10n.assistant,
-            onTap: () => context.go('/assistant'),
+          const SizedBox(height: 26),
+          Text(
+            l10n.bible,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
+            ),
           ),
-          const SizedBox(height: 16),
-          _FeatureCard(
-            icon: Icons.calendar_month_outlined,
-            title: l10n.readingPlans,
-            description: l10n.days(7),
-            onTap: () => context.go('/plans'),
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final itemWidth = (constraints.maxWidth - 12) / 2;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _FeatureCard(
+                    width: itemWidth,
+                    icon: Icons.menu_book_outlined,
+                    title: l10n.bible,
+                    description: l10n.continueReading,
+                    onTap: () => context.go('/bible'),
+                  ),
+                  _FeatureCard(
+                    width: itemWidth,
+                    icon: Icons.auto_awesome_outlined,
+                    title: l10n.askAnything,
+                    description: l10n.assistant,
+                    onTap: () => context.go('/assistant'),
+                  ),
+                  _FeatureCard(
+                    width: itemWidth,
+                    icon: Icons.calendar_month_outlined,
+                    title: l10n.readingPlans,
+                    description: l10n.days(7),
+                    onTap: () => context.go('/plans'),
+                  ),
+                  _FeatureCard(
+                    width: itemWidth,
+                    icon: Icons.search,
+                    title: l10n.search,
+                    description: l10n.searchHint,
+                    onTap: () => context.go('/search'),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -81,6 +123,7 @@ class _ContinueReadingCard extends ConsumerWidget {
         final description =
             bookId != null && chapter != null ? '$bookId $chapter' : fallback;
         return Card(
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
             borderRadius: BorderRadius.circular(20),
             onTap: () {
@@ -95,31 +138,56 @@ class _ContinueReadingCard extends ConsumerWidget {
                     ).toString();
               context.go('/bible$query');
             },
-            child: Padding(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    theme.colorScheme.surface,
+                    theme.colorScheme.surfaceContainerLow,
+                  ],
+                ),
+              ),
               padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: theme.colorScheme.secondaryContainer,
-                    child: Icon(Icons.menu_book,
-                        color: theme.colorScheme.onSecondaryContainer),
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.secondaryContainer,
+                      borderRadius: BorderRadius.circular(17),
+                    ),
+                    child: Icon(
+                      Icons.menu_book_outlined,
+                      color: theme.colorScheme.onSecondaryContainer,
+                    ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(title,
-                            style: theme.textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 4),
-                        Text(snapshot.hasError
-                            ? snapshot.error.toString()
-                            : description),
+                        Text(
+                          title,
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          snapshot.hasError
+                              ? snapshot.error.toString()
+                              : description,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.arrow_forward_ios, size: 16),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    color: theme.colorScheme.primary,
+                  ),
                 ],
               ),
             ),
@@ -137,6 +205,7 @@ class _VerseOfDayCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return FutureBuilder(
       future: ref.read(bibleRepositoryProvider).getVerseOfTheDay(),
       builder: (context, snapshot) {
@@ -147,51 +216,72 @@ class _VerseOfDayCard extends ConsumerWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  theme.colorScheme.primary,
-                  theme.colorScheme.primary.withValues(alpha: 0.82),
+                  colorScheme.surface,
+                  colorScheme.secondaryContainer.withValues(alpha: 0.38),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
             ),
-            padding: const EdgeInsets.all(22),
+            padding: const EdgeInsets.all(24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.verseOfTheDay.toUpperCase(),
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.onPrimary.withValues(alpha: 0.75),
-                    letterSpacing: 1.2,
-                  ),
+                Row(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: Icon(
+                        Icons.auto_stories_outlined,
+                        size: 20,
+                        color: colorScheme.onPrimaryContainer,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      l10n.verseOfTheDay,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 22),
                 if (snapshot.connectionState == ConnectionState.waiting)
                   const LinearProgressIndicator()
                 else if (snapshot.hasError)
-                  Text(
-                    snapshot.error.toString(),
-                    style: TextStyle(color: theme.colorScheme.onPrimary),
-                  )
+                  Text(snapshot.error.toString())
                 else if (verse == null)
-                  Text(
-                    l10n.noVerses,
-                    style: TextStyle(color: theme.colorScheme.onPrimary),
-                  )
+                  Text(l10n.noVerses)
                 else ...[
                   Text(
                     '“${verse.text}”',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: theme.colorScheme.onPrimary,
-                      height: 1.4,
+                    style: AppTheme.bibleSerif(
+                      color: colorScheme.onSurface,
+                      fontSize: 24,
+                      height: 1.5,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    verse.reference,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: theme.colorScheme.secondary,
-                      fontWeight: FontWeight.w700,
+                  const SizedBox(height: 18),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    child: Text(
+                      verse.reference,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: colorScheme.onPrimaryContainer,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -206,12 +296,14 @@ class _VerseOfDayCard extends ConsumerWidget {
 
 class _FeatureCard extends StatelessWidget {
   const _FeatureCard({
+    required this.width,
     required this.icon,
     required this.title,
     required this.description,
     required this.onTap,
   });
 
+  final double width;
   final IconData icon;
   final String title;
   final String description;
@@ -221,16 +313,57 @@ class _FeatureCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(16),
-        leading: CircleAvatar(
-          backgroundColor: theme.colorScheme.secondaryContainer,
-          child: Icon(icon, color: theme.colorScheme.onSecondaryContainer),
-        ),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text(description),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
         onTap: onTap,
+        child: SizedBox(
+          width: width,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Icon(
+                    icon,
+                    color: theme.colorScheme.onSecondaryContainer,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  title,
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  description,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 19,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

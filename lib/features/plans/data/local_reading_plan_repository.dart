@@ -3,6 +3,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/sync/local_sync_outbox.dart';
 import '../domain/reading_plan.dart';
+import '../domain/reading_passage.dart';
 import '../domain/reading_plan_repository.dart';
 
 class LocalReadingPlanRepository implements ReadingPlanRepository {
@@ -132,6 +133,123 @@ class LocalReadingPlanRepository implements ReadingPlanRepository {
   Stream<Map<String, Object?>?> watchActivePlan() =>
       _database.watch(_loadActivePlan);
 
+  @override
+  Future<List<ReadingPassage>> getDayReadings(String planId, int day) async {
+    final planRows = await _database.raw.query(
+      'reading_plans',
+      columns: ['day_count'],
+      where: 'id = ?',
+      whereArgs: [planId],
+      limit: 1,
+    );
+    if (planRows.isEmpty) {
+      throw StateError('Reading plan "$planId" is not installed locally.');
+    }
+    final dayCount = (planRows.single['day_count']! as num).toInt();
+    if (day < 1 || day > dayCount) {
+      throw RangeError.range(day, 1, dayCount, 'day');
+    }
+    final books = await _database.raw.query(
+      'bible_books',
+      columns: ['id', 'name', 'chapter_count', 'position'],
+      where: 'translation_id = ?',
+      whereArgs: ['engwebp'],
+      orderBy: 'position',
+    );
+    if (books.isEmpty) {
+      throw StateError(
+        'Reading schedules require the approved WEB Bible to be installed.',
+      );
+    }
+
+    if (planId == 'plan_7_gospels') {
+      return _sevenDayReadings(day, books);
+    }
+    final chapters = <_BookChapter>[];
+    final includeGospels = planId == 'plan_30_gospels';
+    if (!includeGospels && planId != 'plan_90_bible') {
+      throw StateError('No offline schedule exists for "$planId".');
+    }
+    const gospelIds = {'matthew', 'mark', 'luke', 'john'};
+    for (final book in books) {
+      final bookId = book['id']! as String;
+      if (includeGospels && !gospelIds.contains(bookId)) continue;
+      final chapterCount = (book['chapter_count']! as num).toInt();
+      for (var chapter = 1; chapter <= chapterCount; chapter++) {
+        chapters.add(
+          _BookChapter(
+            id: bookId,
+            name: book['name']! as String,
+            chapter: chapter,
+          ),
+        );
+      }
+    }
+    final start = (day - 1) * chapters.length ~/ dayCount;
+    final end = day * chapters.length ~/ dayCount;
+    final passages = <ReadingPassage>[];
+    for (final entry in chapters.sublist(start, end)) {
+      if (passages.isNotEmpty &&
+          passages.last.bookId == entry.id &&
+          passages.last.endChapter + 1 == entry.chapter) {
+        final previous = passages.removeLast();
+        passages.add(
+          ReadingPassage(
+            bookId: previous.bookId,
+            bookName: previous.bookName,
+            startChapter: previous.startChapter,
+            endChapter: entry.chapter,
+          ),
+        );
+      } else {
+        passages.add(
+          ReadingPassage(
+            bookId: entry.id,
+            bookName: entry.name,
+            startChapter: entry.chapter,
+            endChapter: entry.chapter,
+          ),
+        );
+      }
+    }
+    return passages;
+  }
+
+  List<ReadingPassage> _sevenDayReadings(
+    int day,
+    List<Map<String, Object?>> books,
+  ) {
+    const schedule = [
+      ('john', 1, 1, 18),
+      ('mark', 1, 14, 20),
+      ('mark', 4, 35, 41),
+      ('mark', 8, 27, 38),
+      ('mark', 10, 46, 52),
+      ('mark', 15, 21, 39),
+      ('mark', 16, 1, 8),
+    ];
+    final (bookId, chapter, startVerse, endVerse) = schedule[day - 1];
+    final matches = books.where((book) => book['id'] == bookId);
+    if (matches.isEmpty) {
+      throw StateError('The installed Bible is missing book "$bookId".');
+    }
+    final book = matches.single;
+    final chapterCount = (book['chapter_count']! as num).toInt();
+    if (chapter > chapterCount) {
+      throw StateError('The installed Bible is missing $bookId $chapter.');
+    }
+    return [
+      ReadingPassage(
+        bookId: bookId,
+        bookName: book['name']! as String,
+        startChapter: chapter,
+        endChapter: chapter,
+        startVerse: startVerse,
+        endVerse: endVerse,
+      ),
+    ];
+  }
+
   Future<Map<String, Object?>?> _loadActivePlan() async {
     final rows = await _database.raw.query(
       'account_plan_sessions',
@@ -203,4 +321,16 @@ class LocalReadingPlanRepository implements ReadingPlanRepository {
     }
     return ownerId;
   }
+}
+
+class _BookChapter {
+  const _BookChapter({
+    required this.id,
+    required this.name,
+    required this.chapter,
+  });
+
+  final String id;
+  final String name;
+  final int chapter;
 }

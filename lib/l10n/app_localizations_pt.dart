@@ -240,6 +240,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get readerNightMode => 'Leitura noturna';
 
   @override
+  String get darkMode => 'Modo escuro';
+
+  @override
   String get selectVerses => 'Selecionar versículos';
 
   @override

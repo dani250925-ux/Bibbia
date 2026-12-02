@@ -19,6 +19,10 @@ void main() {
   testWidgets(
     'restores a direct passage, compares versions and saves a selected range',
     (tester) async {
+      tester.view.physicalSize = const Size(800, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       final bibleRepository = _FakeBibleRepository();
       final userDataRepository = _FakeUserDataRepository();
       final preferencesRepository = _FakeReaderPreferencesRepository();
@@ -198,7 +202,12 @@ class _FakeBibleRepository implements BibleRepository {
   Future<BibleVerse?> getVerseOfTheDay() async => _webVerses.first;
 
   @override
-  Future<List<BibleVerse>> search(String translationId, String query) async =>
+  Future<List<BibleVerse>> search(
+    String translationId,
+    String query, {
+    String? bookId,
+    bool exactPhrase = false,
+  }) async =>
       _webVerses;
 }
 

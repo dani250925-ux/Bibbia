@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../domain/bible_book.dart';
 import '../domain/bible_repository.dart';
+import '../domain/bible_search_normalizer.dart';
 import '../domain/bible_translation.dart';
 import '../domain/bible_verse.dart';
 
@@ -58,8 +59,13 @@ class FirebaseBibleRepository implements BibleRepository {
   }
 
   @override
-  Future<List<BibleVerse>> search(String translationId, String query) async {
-    final normalizedQuery = query.trim().toLowerCase();
+  Future<List<BibleVerse>> search(
+    String translationId,
+    String query, {
+    String? bookId,
+    bool exactPhrase = false,
+  }) async {
+    final normalizedQuery = BibleSearchNormalizer.normalize(query);
     if (normalizedQuery.isEmpty) return const [];
     final snapshot = await _firestore
         .collection('bible_verses')
@@ -67,9 +73,16 @@ class FirebaseBibleRepository implements BibleRepository {
         .orderBy('bookId')
         .limit(5000)
         .get();
+    final tokens = normalizedQuery.split(' ');
     return snapshot.docs
         .map((doc) => BibleVerse.fromMap(doc.id, doc.data()))
-        .where((verse) => verse.text.toLowerCase().contains(normalizedQuery))
+        .where((verse) {
+          if (bookId != null && verse.bookId != bookId) return false;
+          final normalizedText = BibleSearchNormalizer.normalize(verse.text);
+          if (exactPhrase) return normalizedText.contains(normalizedQuery);
+          return tokens
+              .every((token) => normalizedText.split(' ').contains(token));
+        })
         .take(100)
         .toList(growable: false);
   }

@@ -11,7 +11,7 @@ import '../sync/local_sync_outbox.dart';
 class AppDatabase {
   AppDatabase._(this._database);
 
-  static const schemaVersion = 3;
+  static const schemaVersion = 4;
 
   final Database _database;
   final StreamController<void> _changes = StreamController<void>.broadcast();
@@ -184,6 +184,9 @@ class AppDatabase {
           break;
         case 3:
           await _createVersionThree(database);
+          break;
+        case 4:
+          await _createVersionFour(database);
           break;
         default:
           throw StateError(
@@ -643,5 +646,51 @@ class AppDatabase {
         last_attempt_at TEXT
       )
     ''');
+  }
+
+  static Future<void> _createVersionFour(DatabaseExecutor database) async {
+    await database.execute('''
+      CREATE TABLE bible_verse_search (
+        verse_id TEXT PRIMARY KEY NOT NULL,
+        translation_id TEXT NOT NULL,
+        book_id TEXT NOT NULL,
+        normalized_text TEXT NOT NULL,
+        FOREIGN KEY (verse_id) REFERENCES bible_verses(id) ON DELETE CASCADE
+      )
+    ''');
+    await database.execute('''
+      CREATE INDEX bible_verse_search_translation_book
+      ON bible_verse_search (translation_id, book_id)
+    ''');
+    const plans = [
+      {
+        'id': 'plan_7_gospels',
+        'title': 'plan_7_gospels',
+        'description': '7',
+        'duration_days': 7,
+        'day_count': 7,
+      },
+      {
+        'id': 'plan_30_gospels',
+        'title': 'plan_30_gospels',
+        'description': '30',
+        'duration_days': 30,
+        'day_count': 30,
+      },
+      {
+        'id': 'plan_90_bible',
+        'title': 'plan_90_bible',
+        'description': '90',
+        'duration_days': 90,
+        'day_count': 90,
+      },
+    ];
+    for (final plan in plans) {
+      await database.insert(
+        'reading_plans',
+        plan,
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    }
   }
 }

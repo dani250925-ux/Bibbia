@@ -240,6 +240,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get readerNightMode => 'Nachtmodus beim Lesen';
 
   @override
+  String get darkMode => 'Dunkelmodus';
+
+  @override
   String get selectVerses => 'Verse auswählen';
 
   @override

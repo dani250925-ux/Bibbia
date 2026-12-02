@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
 import 'app_database.dart';
+import '../../features/bible/domain/bible_search_normalizer.dart';
 
 class BundledBibleImporter {
   BundledBibleImporter(this._database, {AssetBundle? bundle})
@@ -64,6 +65,7 @@ class BundledBibleImporter {
             counts.$2 == books.$2 &&
             counts.$3 == books.$5 &&
             counts.$4 == books.$2) {
+          await _ensureSearchIndex(transaction, translationId);
           return false;
         }
         throw StateError(
@@ -121,15 +123,17 @@ class BundledBibleImporter {
       }
 
       var verseBatch = transaction.batch();
+      var searchBatch = transaction.batch();
       var pendingVerses = 0;
       for (final book in books.$3) {
         for (var chapterIndex = 0;
             chapterIndex < book.chapters.length;
             chapterIndex++) {
           for (final verse in book.chapters[chapterIndex]) {
+            final verseId =
+                '$translationId:${book.id}:${chapterIndex + 1}:${verse.number}';
             verseBatch.insert('bible_verses', {
-              'id':
-                  '$translationId:${book.id}:${chapterIndex + 1}:${verse.number}',
+              'id': verseId,
               'translation_id': translationId,
               'book_id': book.id,
               'book_name': book.name,
@@ -138,16 +142,27 @@ class BundledBibleImporter {
               'number': verse.number,
               'text': verse.text,
             });
+            searchBatch.insert('bible_verse_search', {
+              'verse_id': verseId,
+              'translation_id': translationId,
+              'book_id': book.id,
+              'normalized_text': BibleSearchNormalizer.normalize(verse.text),
+            });
             pendingVerses++;
             if (pendingVerses == 500) {
               await verseBatch.commit(noResult: true);
+              await searchBatch.commit(noResult: true);
               verseBatch = transaction.batch();
+              searchBatch = transaction.batch();
               pendingVerses = 0;
             }
           }
         }
       }
-      if (pendingVerses > 0) await verseBatch.commit(noResult: true);
+      if (pendingVerses > 0) {
+        await verseBatch.commit(noResult: true);
+        await searchBatch.commit(noResult: true);
+      }
 
       final importedAt = DateTime.now().toUtc().toIso8601String();
       await transaction.insert('imported_resources', {
@@ -169,6 +184,55 @@ class BundledBibleImporter {
       });
       return true;
     });
+  }
+
+  Future<void> _ensureSearchIndex(
+    DatabaseExecutor database,
+    String translationId,
+  ) async {
+    final verseCount = await database.rawQuery(
+      'SELECT COUNT(*) AS count FROM bible_verses WHERE translation_id = ?',
+      [translationId],
+    );
+    final indexCount = await database.rawQuery(
+      'SELECT COUNT(*) AS count FROM bible_verse_search WHERE translation_id = ?',
+      [translationId],
+    );
+    if ((verseCount.single['count'] as num) ==
+        (indexCount.single['count'] as num)) {
+      return;
+    }
+
+    await database.delete(
+      'bible_verse_search',
+      where: 'translation_id = ?',
+      whereArgs: [translationId],
+    );
+    final rows = await database.query(
+      'bible_verses',
+      columns: ['id', 'translation_id', 'book_id', 'text'],
+      where: 'translation_id = ?',
+      whereArgs: [translationId],
+      orderBy: 'book_position, chapter, number',
+    );
+    var batch = database.batch();
+    var pending = 0;
+    for (final row in rows) {
+      batch.insert('bible_verse_search', {
+        'verse_id': row['id'],
+        'translation_id': row['translation_id'],
+        'book_id': row['book_id'],
+        'normalized_text':
+            BibleSearchNormalizer.normalize(row['text']! as String),
+      });
+      pending++;
+      if (pending == 500) {
+        await batch.commit(noResult: true);
+        batch = database.batch();
+        pending = 0;
+      }
+    }
+    if (pending > 0) await batch.commit(noResult: true);
   }
 
   Future<(int, int, int, int)> _translationCounts(

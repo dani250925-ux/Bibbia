@@ -647,292 +647,305 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
             return Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: DropdownButtonFormField<String>(
-                              key: ValueKey('translation:$translationId'),
-                              initialValue: translationId,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: l10n.translationVersion,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                              ),
-                              items: [
-                                for (final translation in translations)
-                                  DropdownMenuItem(
-                                    value: translation.id,
-                                    child: Text(
-                                      translation.name,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: DropdownButtonFormField<String>(
+                                key: ValueKey('translation:$translationId'),
+                                initialValue: translationId,
+                                isExpanded: true,
+                                decoration: InputDecoration(
+                                  labelText: l10n.translationVersion,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
                                   ),
-                              ],
-                              onChanged: (id) {
-                                if (id == null || id == translationId) return;
-                                setState(() {
-                                  _translationId = id;
-                                  _bookId = null;
-                                  _pendingBookId = null;
-                                  _verses = null;
-                                  _selectionAnchorId = null;
-                                  _selectedVerseIds = {};
+                                ),
+                                items: [
+                                  for (final translation in translations)
+                                    DropdownMenuItem(
+                                      value: translation.id,
+                                      child: Text(
+                                        translation.name,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                ],
+                                onChanged: (id) {
+                                  if (id == null || id == translationId) return;
+                                  setState(() {
+                                    _translationId = id;
+                                    _bookId = null;
+                                    _pendingBookId = null;
+                                    _verses = null;
+                                    _selectionAnchorId = null;
+                                    _selectedVerseIds = {};
+                                    if (id ==
+                                        _preferences.comparisonTranslationId) {
+                                      _comparisonVerses = null;
+                                    }
+                                  });
                                   if (id ==
                                       _preferences.comparisonTranslationId) {
-                                    _comparisonVerses = null;
+                                    unawaited(_savePreferences(
+                                      _preferences.copyWith(
+                                        clearComparisonTranslation: true,
+                                      ),
+                                    ));
                                   }
-                                });
-                                if (id ==
-                                    _preferences.comparisonTranslationId) {
-                                  unawaited(_savePreferences(
-                                    _preferences.copyWith(
-                                      clearComparisonTranslation: true,
-                                    ),
-                                  ));
-                                }
-                              },
+                                },
+                              ),
                             ),
-                          ),
-                          IconButton(
-                            tooltip: l10n.compareTranslations,
-                            onPressed: () => _toggleComparison(translations),
-                            icon: Icon(
-                              _preferences.comparisonTranslationId == null
-                                  ? Icons.compare_arrows
-                                  : Icons.compare_arrows_rounded,
-                              color:
-                                  _preferences.comparisonTranslationId == null
-                                      ? null
-                                      : Theme.of(context).colorScheme.primary,
+                            IconButton(
+                              tooltip: l10n.compareTranslations,
+                              onPressed: () => _toggleComparison(translations),
+                              icon: Icon(
+                                _preferences.comparisonTranslationId == null
+                                    ? Icons.compare_arrows
+                                    : Icons.compare_arrows_rounded,
+                                color:
+                                    _preferences.comparisonTranslationId == null
+                                        ? null
+                                        : Theme.of(context).colorScheme.primary,
+                              ),
                             ),
+                          ],
+                        ),
+                        if (_preferences.comparisonTranslationId != null) ...[
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            key: ValueKey(
+                              'comparison:${_preferences.comparisonTranslationId}',
+                            ),
+                            initialValue: translations.any(
+                              (translation) =>
+                                  translation.id ==
+                                  _preferences.comparisonTranslationId,
+                            )
+                                ? _preferences.comparisonTranslationId
+                                : null,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: l10n.comparisonTranslation,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                            ),
+                            items: [
+                              for (final translation in translations)
+                                if (translation.id != translationId)
+                                  DropdownMenuItem(
+                                    value: translation.id,
+                                    child: Text(translation.name),
+                                  ),
+                            ],
+                            onChanged: _setComparisonTranslation,
                           ),
                         ],
-                      ),
-                      if (_preferences.comparisonTranslationId != null) ...[
                         const SizedBox(height: 8),
-                        DropdownButtonFormField<String>(
-                          key: ValueKey(
-                            'comparison:${_preferences.comparisonTranslationId}',
-                          ),
-                          initialValue: translations.any(
-                            (translation) =>
-                                translation.id ==
-                                _preferences.comparisonTranslationId,
-                          )
-                              ? _preferences.comparisonTranslationId
-                              : null,
-                          isExpanded: true,
+                        TextField(
+                          controller: _searchController,
+                          textInputAction: TextInputAction.search,
+                          onSubmitted: (_) => _search(),
                           decoration: InputDecoration(
-                            labelText: l10n.comparisonTranslation,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
+                            hintText: l10n.searchBible,
+                            prefixIcon: const Icon(Icons.search),
+                            suffixIcon: IconButton(
+                              tooltip: l10n.search,
+                              onPressed: _search,
+                              icon: const Icon(Icons.arrow_forward),
                             ),
                           ),
-                          items: [
-                            for (final translation in translations)
-                              if (translation.id != translationId)
-                                DropdownMenuItem(
-                                  value: translation.id,
-                                  child: Text(translation.name),
-                                ),
-                          ],
-                          onChanged: _setComparisonTranslation,
                         ),
+                        if (!_isSearching)
+                          StreamBuilder<List<BibleBook>>(
+                            stream: booksStream,
+                            builder: (context, bookSnapshot) {
+                              if (bookSnapshot.hasError) {
+                                return Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Text(
+                                    '${l10n.error}: ${bookSnapshot.error}',
+                                  ),
+                                );
+                              }
+                              if (!bookSnapshot.hasData) {
+                                return const Padding(
+                                  padding: EdgeInsets.all(12),
+                                  child: LinearProgressIndicator(),
+                                );
+                              }
+                              final books = bookSnapshot.data!;
+                              if (books.isEmpty) {
+                                return Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Text(l10n.noVerses),
+                                );
+                              }
+                              if (_bookId == null) {
+                                WidgetsBinding.instance
+                                    .addPostFrameCallback((_) {
+                                  if (!mounted ||
+                                      _translationId != translationId ||
+                                      _bookId != null) {
+                                    return;
+                                  }
+                                  final pendingBook = books.where(
+                                    (book) => book.id == _pendingBookId,
+                                  );
+                                  final book = pendingBook.isEmpty
+                                      ? books.first
+                                      : pendingBook.first;
+                                  final requestedChapter = _pendingChapter ?? 1;
+                                  _openChapter(
+                                    book,
+                                    requestedChapter
+                                        .clamp(1, book.chapterCount)
+                                        .toInt(),
+                                    preservePendingVerse: true,
+                                  );
+                                });
+                                return const Padding(
+                                  padding: EdgeInsets.all(12),
+                                  child: LinearProgressIndicator(),
+                                );
+                              }
+                              final selectedBook = books.firstWhere(
+                                (book) => book.id == _bookId,
+                                orElse: () => books.first,
+                              );
+                              final bookIndex = books.indexOf(selectedBook);
+                              final atStart = bookIndex == 0 && _chapter == 1;
+                              final atEnd = bookIndex == books.length - 1 &&
+                                  _chapter == selectedBook.chapterCount;
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: DropdownButtonFormField<String>(
+                                        key:
+                                            ValueKey('book:${selectedBook.id}'),
+                                        initialValue: selectedBook.id,
+                                        isExpanded: true,
+                                        decoration: InputDecoration(
+                                          labelText: l10n.books,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 8,
+                                          ),
+                                        ),
+                                        items: [
+                                          for (final book in books)
+                                            DropdownMenuItem(
+                                              value: book.id,
+                                              child: Text(
+                                                book.name,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                        ],
+                                        onChanged: (id) {
+                                          if (id == null) return;
+                                          final book = books.firstWhere(
+                                            (item) => item.id == id,
+                                          );
+                                          _openChapter(book, 1);
+                                        },
+                                      ),
+                                    ),
+                                    IconButton(
+                                      tooltip: MaterialLocalizations.of(context)
+                                          .previousPageTooltip,
+                                      onPressed: atStart
+                                          ? null
+                                          : () => _changeChapter(
+                                                books,
+                                                selectedBook,
+                                                -1,
+                                              ),
+                                      icon: const Icon(Icons.chevron_left),
+                                    ),
+                                    SizedBox(
+                                      width: 82,
+                                      child: DropdownButtonFormField<int>(
+                                        key: ValueKey(
+                                          'chapter:${selectedBook.id}:$_chapter',
+                                        ),
+                                        initialValue: _chapter
+                                            .clamp(1, selectedBook.chapterCount)
+                                            .toInt(),
+                                        decoration: const InputDecoration(
+                                          labelText: 'Chapter',
+                                          contentPadding: EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 8,
+                                          ),
+                                        ),
+                                        items: [
+                                          for (var index = 1;
+                                              index <=
+                                                  selectedBook.chapterCount;
+                                              index++)
+                                            DropdownMenuItem(
+                                              value: index,
+                                              child: Text('$index'),
+                                            ),
+                                        ],
+                                        onChanged: (chapter) {
+                                          if (chapter != null) {
+                                            _openChapter(selectedBook, chapter);
+                                          }
+                                        },
+                                      ),
+                                    ),
+                                    IconButton(
+                                      tooltip: MaterialLocalizations.of(context)
+                                          .nextPageTooltip,
+                                      onPressed: atEnd
+                                          ? null
+                                          : () => _changeChapter(
+                                                books,
+                                                selectedBook,
+                                                1,
+                                              ),
+                                      icon: const Icon(Icons.chevron_right),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          )
+                        else
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              onPressed: () => setState(() {
+                                _isSearching = false;
+                                _searchResults = null;
+                                _selectedVerseIds = {};
+                                _selectionAnchorId = null;
+                              }),
+                              icon: const Icon(Icons.arrow_back),
+                              label: Text(l10n.bible),
+                            ),
+                          ),
                       ],
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: _searchController,
-                        textInputAction: TextInputAction.search,
-                        onSubmitted: (_) => _search(),
-                        decoration: InputDecoration(
-                          hintText: l10n.searchBible,
-                          prefixIcon: const Icon(Icons.search),
-                          suffixIcon: IconButton(
-                            tooltip: l10n.search,
-                            onPressed: _search,
-                            icon: const Icon(Icons.arrow_forward),
-                          ),
-                        ),
-                      ),
-                      if (!_isSearching)
-                        StreamBuilder<List<BibleBook>>(
-                          stream: booksStream,
-                          builder: (context, bookSnapshot) {
-                            if (bookSnapshot.hasError) {
-                              return Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Text(
-                                  '${l10n.error}: ${bookSnapshot.error}',
-                                ),
-                              );
-                            }
-                            if (!bookSnapshot.hasData) {
-                              return const Padding(
-                                padding: EdgeInsets.all(12),
-                                child: LinearProgressIndicator(),
-                              );
-                            }
-                            final books = bookSnapshot.data!;
-                            if (books.isEmpty) {
-                              return Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Text(l10n.noVerses),
-                              );
-                            }
-                            if (_bookId == null) {
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                if (!mounted ||
-                                    _translationId != translationId ||
-                                    _bookId != null) {
-                                  return;
-                                }
-                                final pendingBook = books.where(
-                                  (book) => book.id == _pendingBookId,
-                                );
-                                final book = pendingBook.isEmpty
-                                    ? books.first
-                                    : pendingBook.first;
-                                final requestedChapter = _pendingChapter ?? 1;
-                                _openChapter(
-                                  book,
-                                  requestedChapter
-                                      .clamp(1, book.chapterCount)
-                                      .toInt(),
-                                  preservePendingVerse: true,
-                                );
-                              });
-                              return const Padding(
-                                padding: EdgeInsets.all(12),
-                                child: LinearProgressIndicator(),
-                              );
-                            }
-                            final selectedBook = books.firstWhere(
-                              (book) => book.id == _bookId,
-                              orElse: () => books.first,
-                            );
-                            final bookIndex = books.indexOf(selectedBook);
-                            final atStart = bookIndex == 0 && _chapter == 1;
-                            final atEnd = bookIndex == books.length - 1 &&
-                                _chapter == selectedBook.chapterCount;
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: DropdownButtonFormField<String>(
-                                      key: ValueKey('book:${selectedBook.id}'),
-                                      initialValue: selectedBook.id,
-                                      isExpanded: true,
-                                      decoration: InputDecoration(
-                                        labelText: l10n.books,
-                                        contentPadding:
-                                            const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 8,
-                                        ),
-                                      ),
-                                      items: [
-                                        for (final book in books)
-                                          DropdownMenuItem(
-                                            value: book.id,
-                                            child: Text(
-                                              book.name,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                      ],
-                                      onChanged: (id) {
-                                        if (id == null) return;
-                                        final book = books.firstWhere(
-                                          (item) => item.id == id,
-                                        );
-                                        _openChapter(book, 1);
-                                      },
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: MaterialLocalizations.of(context)
-                                        .previousPageTooltip,
-                                    onPressed: atStart
-                                        ? null
-                                        : () => _changeChapter(
-                                              books,
-                                              selectedBook,
-                                              -1,
-                                            ),
-                                    icon: const Icon(Icons.chevron_left),
-                                  ),
-                                  SizedBox(
-                                    width: 82,
-                                    child: DropdownButtonFormField<int>(
-                                      key: ValueKey(
-                                        'chapter:${selectedBook.id}:$_chapter',
-                                      ),
-                                      initialValue: _chapter
-                                          .clamp(1, selectedBook.chapterCount)
-                                          .toInt(),
-                                      decoration: const InputDecoration(
-                                        labelText: 'Chapter',
-                                        contentPadding: EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 8,
-                                        ),
-                                      ),
-                                      items: [
-                                        for (var index = 1;
-                                            index <= selectedBook.chapterCount;
-                                            index++)
-                                          DropdownMenuItem(
-                                            value: index,
-                                            child: Text('$index'),
-                                          ),
-                                      ],
-                                      onChanged: (chapter) {
-                                        if (chapter != null) {
-                                          _openChapter(selectedBook, chapter);
-                                        }
-                                      },
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: MaterialLocalizations.of(context)
-                                        .nextPageTooltip,
-                                    onPressed: atEnd
-                                        ? null
-                                        : () => _changeChapter(
-                                              books,
-                                              selectedBook,
-                                              1,
-                                            ),
-                                    icon: const Icon(Icons.chevron_right),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        )
-                      else
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            onPressed: () => setState(() {
-                              _isSearching = false;
-                              _searchResults = null;
-                              _selectedVerseIds = {};
-                              _selectionAnchorId = null;
-                            }),
-                            icon: const Icon(Icons.arrow_back),
-                            label: Text(l10n.bible),
-                          ),
-                        ),
-                    ],
+                    ),
                   ),
                 ),
                 Expanded(
@@ -1050,7 +1063,13 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
       children: [
         if (selected.isNotEmpty)
           Material(
-            color: Theme.of(context).colorScheme.secondaryContainer,
+            color: Theme.of(context).colorScheme.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+            ),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -1139,13 +1158,15 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
                 });
               }
               final comparison = comparisonByNumber[verse.number];
-              return Card(
+              final colorScheme = Theme.of(context).colorScheme;
+              return Material(
                 key: key,
                 color: isSelected
-                    ? Theme.of(context).colorScheme.secondaryContainer
-                    : null,
-                clipBehavior: Clip.antiAlias,
+                    ? colorScheme.secondaryContainer.withValues(alpha: 0.62)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(18),
                 child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
                   onTap: () => _selectionAnchorId == null
                       ? _beginSelection(verses, verse)
                       : _extendSelection(verses, verse),
@@ -1186,8 +1207,7 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
                               Text(
                                 verse.text,
                                 style: AppTheme.bibleSerif(
-                                  color:
-                                      Theme.of(context).colorScheme.onSurface,
+                                  color: colorScheme.onSurface,
                                 ).copyWith(
                                   fontSize: _preferences.fontSize,
                                   height: _preferences.lineHeight,
@@ -1197,19 +1217,15 @@ class _BibleScreenState extends ConsumerState<BibleScreen> {
                                 const SizedBox(height: 10),
                                 Container(
                                   width: double.infinity,
-                                  padding: const EdgeInsets.all(10),
+                                  padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .surfaceContainerHighest,
-                                    borderRadius: BorderRadius.circular(10),
+                                    color: colorScheme.surfaceContainerLow,
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
                                   child: Text(
                                     comparison.text,
                                     style: AppTheme.bibleSerif(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface,
+                                      color: colorScheme.onSurface,
                                     ).copyWith(
                                       fontSize: _preferences.fontSize,
                                       height: _preferences.lineHeight,

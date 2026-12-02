@@ -5,6 +5,7 @@ import 'package:bible_ai/core/database/bundled_bible_importer.dart';
 import 'package:bible_ai/core/providers.dart';
 import 'package:bible_ai/features/bible/data/local_bible_repository.dart';
 import 'package:bible_ai/features/plans/data/local_reading_plan_repository.dart';
+import 'package:bible_ai/features/plans/domain/reading_passage.dart';
 import 'package:bible_ai/features/user/data/local_user_data_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,10 +60,73 @@ void main() {
           .single['count'],
       31098,
     );
+    expect(
+      (await database.raw.rawQuery(
+        'SELECT COUNT(*) AS count FROM bible_verse_search',
+      ))
+          .single['count'],
+      31098,
+    );
 
     final bible = LocalBibleRepository(database);
     final genesis = await bible.getChapter('engwebp', 'genesis', 1);
     expect(genesis, hasLength(31));
+    final planRepository = LocalReadingPlanRepository(database);
+    final installedPlans = await planRepository.watchPlans().first;
+    expect(installedPlans.map((plan) => plan.id).toSet(), {
+      'plan_7_gospels',
+      'plan_30_gospels',
+      'plan_90_bible',
+    });
+
+    final sevenDayReadings = await planRepository.getDayReadings(
+      'plan_7_gospels',
+      1,
+    );
+    expect(sevenDayReadings.single.reference, 'John 1:1–18');
+    for (var day = 1; day <= 7; day++) {
+      final readings =
+          await planRepository.getDayReadings('plan_7_gospels', day);
+      for (final reading in readings) {
+        final chapter = await bible.getChapter(
+          'engwebp',
+          reading.bookId,
+          reading.startChapter,
+        );
+        expect(reading.endVerse, lessThanOrEqualTo(chapter.last.number));
+      }
+    }
+
+    var gospelChapterTotal = 0;
+    for (var day = 1; day <= 30; day++) {
+      final readings =
+          await planRepository.getDayReadings('plan_30_gospels', day);
+      gospelChapterTotal += readings.fold<int>(
+        0,
+        (total, reading) =>
+            total + reading.endChapter - reading.startChapter + 1,
+      );
+    }
+    expect(gospelChapterTotal, 89);
+
+    var bibleChapterTotal = 0;
+    ReadingPassage? firstBiblePassage;
+    ReadingPassage? lastBiblePassage;
+    for (var day = 1; day <= 90; day++) {
+      final readings =
+          await planRepository.getDayReadings('plan_90_bible', day);
+      firstBiblePassage ??= readings.first;
+      lastBiblePassage = readings.last;
+      bibleChapterTotal += readings.fold<int>(
+        0,
+        (total, reading) =>
+            total + reading.endChapter - reading.startChapter + 1,
+      );
+    }
+    expect(bibleChapterTotal, 1189);
+    expect(firstBiblePassage!.reference, 'Genesis 1–13');
+    expect(lastBiblePassage!.reference, 'Revelation 9–22');
+
     final verse = genesis.first;
     final userData = LocalUserDataRepository(database);
     await userData.toggleSavedVerse(verse);
@@ -143,7 +207,7 @@ void main() {
     expect(await reopenedUserData.watchNotes().first, isEmpty);
     expect(await reopenedUserData.watchSavedVerses().first, isEmpty);
     await database.close();
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('reading plans persist progress and reject gaps or unknown plans',
       () async {
